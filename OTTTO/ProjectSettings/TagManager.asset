@@ -11,6 +11,9 @@ TagManager:
   - KeyBox
   - Button
   - Box
+  - Item
+  - Enemy
+  - Gimick
   layers:
   - Default
   - TransparentFX
