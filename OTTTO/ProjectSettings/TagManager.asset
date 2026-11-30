@@ -14,6 +14,7 @@ TagManager:
   - Item
   - Enemy
   - Gimick
+  - Wall
   layers:
   - Default
   - TransparentFX

@@ -23230,6 +23230,7 @@ GameObject:
   m_Component:
   - component: {fileID: 649429468}
   - component: {fileID: 649429469}
+  - component: {fileID: 649429470}
   m_Layer: 0
   m_Name: MazeGenerator
   m_TagString: Untagged
@@ -23269,7 +23270,7 @@ MonoBehaviour:
   routeLine: {fileID: 922756535}
   targetSurface: {fileID: 393602822}
   navMeshSearchDistance: 2
-  displayTime: 5
+  displayTime: 9990
   heightOffset: 0.15
   lineWidth: 0.025
   wallLayer:
@@ -23279,6 +23280,24 @@ MonoBehaviour:
   wallCheckHeight: 0.5
   pointsPerSegment: 10
   maxCornerOffset: 1
+--- !u!114 &649429470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 649429467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 426cb35ecf1c4fb41a8d8fedbf519933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  minimapRoute: {fileID: 649429469}
+  keyBox: {fileID: 570193239}
+  routeGoalPoint: {fileID: 2018581495}
+  playerAnimator: {fileID: 815573752}
+  mazeRoot: {fileID: 393602823}
+  autoShowGoalRouteOnGrab: 1
 --- !u!1 &650891256
 GameObject:
   m_ObjectHideFlags: 0
@@ -51109,6 +51128,9 @@ MonoBehaviour:
   holeCount: 15
   hideTime: 3
   showTime: 3
+  navMeshSurface: {fileID: 393602822}
+  mazeRoot: {fileID: 393602823}
+  showDebugLog: 1
 --- !u!23 &1610610933
 MeshRenderer:
   m_ObjectHideFlags: 0
