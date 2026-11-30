@@ -11,11 +11,12 @@ TagManager:
   - KeyBox
   - Button
   - Box
+  - Wall
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Wall
   - Water
   - UI
   - 
