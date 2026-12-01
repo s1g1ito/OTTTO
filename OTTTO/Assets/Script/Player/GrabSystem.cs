@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,44 +8,59 @@ public class GrabSystem : MonoBehaviour
     // 掴む設定
     // ==============================
 
-    // 掴める距離
+    [Header("掴む設定")]
+
     public float grabDistance = 3f;
 
-    // プレイヤーのカメラ
     public Camera playerCamera;
 
-    // 掴んだ物を持つ位置
     public Transform holdPoint;
+
+
+    // ==============================
+    // 落下・死亡時の設定
+    // ==============================
+
+    [Header("落下・死亡時の保持解除")]
+
+    [Tooltip("この高さより下に落ちると箱を自動で離す")]
+    public float releaseFallHeight = -4f;
 
 
     // ==============================
     // 現在の状態
     // ==============================
 
-    // 現在持っている物
     private GameObject heldObject;
 
-    // プレイヤーのAnimator
     private Animator animator;
 
-    // PlayerのCollider
     private Collider playerCollider;
 
-    // 持っている箱のCollider
     private Collider[] heldObjectColliders;
+
+    private PlayerMovement playerMovement;
 
 
     // ==============================
     // Start
     // ==============================
 
-    void Start()
+    private void Start()
     {
-        // Playerの子にあるAnimatorを取得
-        animator = GetComponentInChildren<Animator>();
+        animator =
+            GetComponentInChildren<Animator>(true);
 
-        // Player自身のColliderを取得
-        playerCollider = GetComponent<Collider>();
+        playerCollider =
+            GetComponent<Collider>();
+
+        playerMovement =
+            GetComponent<PlayerMovement>();
+
+        if (playerCamera == null)
+        {
+            playerCamera = Camera.main;
+        }
     }
 
 
@@ -52,17 +68,55 @@ public class GrabSystem : MonoBehaviour
     // Update
     // ==============================
 
-    void Update()
+    private void Update()
     {
-        // Eキーを押した
+        // プレイヤーが死亡中か確認
+        bool isDead =
+            playerMovement != null &&
+            playerMovement.IsDead;
+
+        // プレイヤーが落下中か確認
+        bool isFalling =
+            transform.position.y < releaseFallHeight;
+
+
+        // ==============================
+        // 死亡・落下時の処理
+        // ==============================
+
+        if (isDead || isFalling)
+        {
+            // 箱を持っていれば強制的に離す
+            if (heldObject != null)
+            {
+                Debug.Log(
+                    "【GrabSystem】死亡・落下を検知。" +
+                    "箱を自動で手放します"
+                );
+
+                DropObject();
+            }
+
+            // 死亡中・落下中は掴めない
+            return;
+        }
+
+
+        // ==============================
+        // 通常のEキー操作
+        // ==============================
+
+        if (Keyboard.current == null)
+        {
+            return;
+        }
+
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            // 何も持っていないなら掴む
             if (heldObject == null)
             {
                 TryGrab();
             }
-            // 何か持っているなら離す
             else
             {
                 DropObject();
@@ -75,9 +129,19 @@ public class GrabSystem : MonoBehaviour
     // 箱を探す
     // ==============================
 
-    void TryGrab()
+    private void TryGrab()
     {
-        // カメラから前方にRayを飛ばす
+        if (playerCamera == null ||
+            holdPoint == null)
+        {
+            Debug.LogError(
+                "【GrabSystem】Player Cameraまたは" +
+                "Hold Pointが未設定です"
+            );
+
+            return;
+        }
+
         Ray ray = new Ray(
             playerCamera.transform.position,
             playerCamera.transform.forward
@@ -85,17 +149,22 @@ public class GrabSystem : MonoBehaviour
 
         RaycastHit hit;
 
-        // 前方に物があるか確認
-        if (Physics.Raycast(ray, out hit, grabDistance))
+        if (Physics.Raycast(
+            ray,
+            out hit,
+            grabDistance))
         {
-            // KeyBoxタグの物だけ掴む
             if (hit.collider.CompareTag("KeyBox"))
             {
-                GrabObject(hit.collider.gameObject);
+                GrabObject(
+                    hit.collider.gameObject
+                );
             }
             else
             {
-                Debug.Log("これはKeyBoxではありません");
+                Debug.Log(
+                    "これはKeyBoxではありません"
+                );
             }
         }
     }
@@ -105,48 +174,59 @@ public class GrabSystem : MonoBehaviour
     // 箱を掴む
     // ==============================
 
-    void GrabObject(GameObject obj)
+    private void GrabObject(GameObject obj)
     {
+        if (obj == null || holdPoint == null)
+        {
+            return;
+        }
+
         heldObject = obj;
 
 
-        // ------------------------------
-        // 箱を持つ位置に移動
-        // ------------------------------
-
-        heldObject.transform.position = holdPoint.position;
+        // 箱をHoldPointの位置へ移動
+        heldObject.transform.position =
+            holdPoint.position;
 
 
-        // ------------------------------
-        // HoldPointの子にする
-        // ------------------------------
+        // プレイヤーの子オブジェクトにする
+        heldObject.transform.SetParent(
+            holdPoint,
+            true
+        );
 
-        heldObject.transform.SetParent(holdPoint);
 
+        // ==============================
+        // Rigidbodyを停止
+        // ==============================
 
-        // ------------------------------
-        // Rigidbody
-        // ------------------------------
-
-        Rigidbody rb = heldObject.GetComponent<Rigidbody>();
+        Rigidbody rb =
+            heldObject.GetComponent<Rigidbody>();
 
         if (rb != null)
         {
-            // 持っている間は物理演算を止める
+            if (!rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+
             rb.isKinematic = true;
         }
 
 
-        // ------------------------------
-        // Playerと箱の衝突を無効にする
-        // ------------------------------
+        // ==============================
+        // プレイヤーとの衝突を無効化
+        // ==============================
 
         heldObjectColliders =
             heldObject.GetComponentsInChildren<Collider>();
 
-        foreach (Collider boxCollider in heldObjectColliders)
+        foreach (Collider boxCollider
+                 in heldObjectColliders)
         {
-            if (playerCollider != null)
+            if (playerCollider != null &&
+                boxCollider != null)
             {
                 Physics.IgnoreCollision(
                     playerCollider,
@@ -157,12 +237,17 @@ public class GrabSystem : MonoBehaviour
         }
 
 
-        // ------------------------------
-        // Animator
-        // ------------------------------
+        // ==============================
+        // Animator切り替え
+        // ==============================
 
-        animator.SetBool("IsHolding", true);
-
+        if (animator != null)
+        {
+            animator.SetBool(
+                "IsHolding",
+                true
+            );
+        }
 
         Debug.Log("KeyBoxを掴みました！");
     }
@@ -170,26 +255,48 @@ public class GrabSystem : MonoBehaviour
 
     // ==============================
     // 箱を離す
+    // 通常操作でも死亡時でも使用する
     // ==============================
 
-    void DropObject()
+    public void DropObject()
     {
-        // ------------------------------
+        // 箱を持っていない場合
+        if (heldObject == null)
+        {
+            if (animator != null)
+            {
+                animator.SetBool(
+                    "IsHolding",
+                    false
+                );
+            }
+
+            return;
+        }
+
+
+        // ==============================
         // 親子関係を解除
-        // ------------------------------
+        // ==============================
 
-        heldObject.transform.SetParent(null);
+        // これで箱はプレイヤーから独立する
+        heldObject.transform.SetParent(
+            null,
+            true
+        );
 
 
-        // ------------------------------
-        // Playerと箱の衝突を元に戻す
-        // ------------------------------
+        // ==============================
+        // プレイヤーとの衝突を元に戻す
+        // ==============================
 
         if (heldObjectColliders != null)
         {
-            foreach (Collider boxCollider in heldObjectColliders)
+            foreach (Collider boxCollider
+                     in heldObjectColliders)
             {
-                if (playerCollider != null)
+                if (playerCollider != null &&
+                    boxCollider != null)
                 {
                     Physics.IgnoreCollision(
                         playerCollider,
@@ -201,34 +308,59 @@ public class GrabSystem : MonoBehaviour
         }
 
 
-        // ------------------------------
-        // Rigidbody
-        // ------------------------------
+        // ==============================
+        // Rigidbodyを再開
+        // ==============================
 
-        Rigidbody rb = heldObject.GetComponent<Rigidbody>();
+        Rigidbody rb =
+            heldObject.GetComponent<Rigidbody>();
 
         if (rb != null)
         {
-            // 物理演算を再開
             rb.isKinematic = false;
+
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
         }
 
 
-        // ------------------------------
-        // Animator
-        // ------------------------------
+        // ==============================
+        // Animator切り替え
+        // ==============================
 
-        animator.SetBool("IsHolding", false);
+        if (animator != null)
+        {
+            animator.SetBool(
+                "IsHolding",
+                false
+            );
+        }
 
 
-        Debug.Log("KeyBoxを離しました！");
-
-
-        // ------------------------------
-        // 持っている物をリセット
-        // ------------------------------
+        // ==============================
+        // 保持情報をリセット
+        // ==============================
 
         heldObject = null;
         heldObjectColliders = null;
+
+        Debug.Log(
+            "【GrabSystem】KeyBoxを離しました！"
+        );
+    }
+
+
+    // ==============================
+    // スクリプト無効化時
+    // ==============================
+
+    private void OnDisable()
+    {
+        // スクリプトが無効化された場合も
+        // 箱を保持したままにしない
+        if (heldObject != null)
+        {
+            DropObject();
+        }
     }
 }

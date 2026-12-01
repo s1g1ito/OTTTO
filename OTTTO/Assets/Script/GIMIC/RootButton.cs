@@ -1,4 +1,6 @@
+
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class RouteButton : MonoBehaviour
 {
@@ -36,8 +38,12 @@ public class RouteButton : MonoBehaviour
 
     void Update()
     {
-        // Eキーを押したとき
-        if (Input.GetKeyDown(KeyCode.E))
+        // キーボードが接続されているか確認
+        if (Keyboard.current == null)
+            return;
+
+        // Eキーを押したとき（新Input System）
+        if (Keyboard.current.eKey.wasPressedThisFrame)
         {
             Debug.Log("① Eキーが押されました");
 
@@ -99,8 +105,3 @@ public class RouteButton : MonoBehaviour
         return false;
     }
 }
-
-
-
-
-
