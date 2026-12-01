@@ -90980,7 +90980,13 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage: 
+  m_WarningMessage: "\nBinding warning: Some generic clip(s) animate transforms that
+    are already bound by a Humanoid avatar. These transforms can only be changed
+    by Humanoid clips.\n\tTransform 'mixamorig:Hips'\n\tTransform 'mixamorig:LeftFoot'\n\tTransform
+    'mixamorig:LeftHandIndex1'\n\tTransform 'mixamorig:LeftHandPinky2'\n\tTransform
+    'mixamorig:RightHandRing2'\n\tTransform 'mixamorig:Spine1'\n\tTransform 'mixamorig:LeftToeBase'\n\tTransform
+    'mixamorig:RightArm'\n\tTransform 'mixamorig:LeftLeg'\n\tTransform 'mixamorig:LeftHandMiddle3'\n\tand
+    more ...\n\tFrom animation clip 'Standing Torch Light Torch From Wall (2)'"
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -91000,7 +91006,9 @@ MonoBehaviour:
   moveSpeed: 6
   holdingMoveSpeed: 3
   isMoveReversed: 0
-  deathRestartDelay: 5.8
+  deathStateName: Base Layer.Dying
+  extraWaitAfterDeathAnimation: 0
+  maxDeathAnimationWait: 15
   mainCamera: {fileID: 0}
   deathZoomOutFOV: 85
   deathZoomDuration: 2.5
@@ -91135,7 +91143,7 @@ Transform:
   m_GameObject: {fileID: 482260752}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.71111983, z: -0, w: 0.7030709}
-  m_LocalPosition: {x: 68.4, y: 1, z: 40.4}
+  m_LocalPosition: {x: 59.66, y: 1, z: 29.92}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -225824,7 +225832,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 39.3
+      value: 34.7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_LocalRotation.w
@@ -225909,8 +225917,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
+  m_Radius: 1.4
+  m_Height: 6
   m_Direction: 1
   m_Center: {x: 0, y: 2, z: 0}
 --- !u!54 &1199447195
@@ -225999,7 +226007,7 @@ MonoBehaviour:
   - {fileID: 929262075}
   arriveDistance: 0.5
   moveSpeed: 3
-  viewDistance: 50
+  viewDistance: 10
   rayHeight: 1
   visionObstacleMask:
     serializedVersion: 2

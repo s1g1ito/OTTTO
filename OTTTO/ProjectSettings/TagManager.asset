@@ -11,15 +11,12 @@ TagManager:
   - KeyBox
   - Button
   - Box
-  - Item
-  - Enemy
-  - Gimick
   - Wall
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Wall
   - Water
   - UI
   - 
