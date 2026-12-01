@@ -276,11 +276,11 @@ public class EnemyHunter : MonoBehaviour
         }
 
         // ==========================================
-        // EnemyHunter ¨ Player
+        // ‹——£”»’è
         // ==========================================
 
         Vector3 origin =
-            transform.position + Vector3.up * rayHeight;
+            transform.position + Vector3.up * 1.0f;
 
         Vector3 target =
             player.position + Vector3.up * 1.0f;
@@ -291,36 +291,32 @@ public class EnemyHunter : MonoBehaviour
         float distance =
             direction.magnitude;
 
-
-        // ==========================================
-        // View Distance
-        // ==========================================
-
         Debug.Log(
-            "yEnemyHunterz" +
-            gameObject.name +
-            " / Player‹——£ = " +
+            "yEnemyHunterz‹——£F" +
             distance.ToString("F2") +
-            "m / View Distance = " +
+            "m / View DistanceF" +
             viewDistance.ToString("F2") +
             "m"
         );
 
-
-        // ”ÍˆÍŠO
+        // View Distance‚æ‚è‰“‚¢
         if (distance > viewDistance)
         {
             return false;
         }
 
 
+        // ==========================================
+        // ”­Œ©”ÍˆÍ“à
+        // ==========================================
+
         Debug.Log(
-            "yEnemyHunterz”­Œ©”ÍˆÍ“à"
+            "yEnemyHunterz”­Œ©”ÍˆÍ“à‚ÉPlayer‚ª‚¢‚Ü‚·"
         );
 
 
         // ==========================================
-        // Player•ûŒü‚ÖRay
+        // Player•ûŒü‚ÖRay‚ğ”ò‚Î‚·
         // ==========================================
 
         Vector3 rayDirection =
@@ -345,7 +341,7 @@ public class EnemyHunter : MonoBehaviour
             );
 
 
-        // ‹——£‚ª‹ß‚¢‡
+        // ‹——£‚ª‹ß‚¢‡‚É•À‚×‚é
         System.Array.Sort(
             hits,
             (a, b) =>
@@ -354,7 +350,7 @@ public class EnemyHunter : MonoBehaviour
 
 
         // ==========================================
-        // Ray‚É“–‚½‚Á‚½‚à‚Ì‚ğŠm”F
+        // Ray‚É“–‚½‚Á‚½Collider‚ğŠm”F
         // ==========================================
 
         foreach (RaycastHit hit in hits)
@@ -362,30 +358,22 @@ public class EnemyHunter : MonoBehaviour
             GameObject hitObject =
                 hit.collider.gameObject;
 
-            int hitLayer =
-                hitObject.layer;
-
-            string layerName =
-                LayerMask.LayerToName(hitLayer);
-
             Debug.Log(
-                "yEnemyHunterzRay ¨ " +
+                "yEnemyHunterzRaycast ¨ " +
                 hitObject.name +
                 " / Tag = " +
-                hitObject.tag +
-                " / Layer = " +
-                layerName
+                hitObject.tag
             );
 
 
             // ======================================
-            // Wall Layer
+            // Wall‚É“–‚½‚Á‚½
             // ======================================
 
-            if (layerName == "Wall")
+            if (hitObject.CompareTag("Wall"))
             {
                 Debug.Log(
-                    "yEnemyHunterzWall‚ÉÕ‚ç‚ê‚Ü‚µ‚½ "
+                    "yEnemyHunterzWall‚É‹ŠE‚ğÕ‚ç‚ê‚Ü‚µ‚½"
                 );
 
                 return false;
@@ -393,25 +381,31 @@ public class EnemyHunter : MonoBehaviour
 
 
             // ======================================
+            // Player‚É“–‚½‚Á‚½
+            // ======================================
+
+            if (hitObject.CompareTag("Player"))
+            {
+                Debug.Log(
+                    "yEnemyHunterzPlayer‚ğ”­Œ©‚µ‚Ü‚µ‚½I"
+                );
+
+                return true;
+            }
+
+
+            // ======================================
             // Ground‚Í–³‹
             // ======================================
 
-            if (layerName == "Ground")
+            if (hitObject.CompareTag("Ground"))
             {
                 continue;
             }
         }
 
 
-        // ==========================================
-        // Wall‚ª‚È‚©‚Á‚½
-        // ==========================================
-
-        Debug.Log(
-            "yEnemyHunterzPlayer‚ğ”­Œ©‚µ‚Ü‚µ‚½I"
-        );
-
-        return true;
+        return false;
     }
 
 
