@@ -230,14 +230,14 @@ AnimatorStateTransition:
   m_InterruptionSource: 0
   m_OrderedInterruption: 1
   m_CanTransitionToSelf: 1
---- !u!1102 &1797183956092087349
+--- !u!1102 &2203154917867698568
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Standing Torch Light Torch From Wall (2)
+  m_Name: Punching
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -250,7 +250,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -203655887218126122, guid: 08ce78e347831d94da1f4656114de38b, type: 3}
+  m_Motion: {fileID: -203655887218126122, guid: 4c16d8a4a5affba4eba858fd93166ae6, type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -306,8 +306,8 @@ AnimatorStateMachine:
     m_State: {fileID: 3107721119607938869}
     m_Position: {x: 40, y: -80, z: 0}
   - serializedVersion: 1
-    m_State: {fileID: 1797183956092087349}
-    m_Position: {x: 100, y: 270, z: 0}
+    m_State: {fileID: 2203154917867698568}
+    m_Position: {x: 190, y: 200, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions:
   - {fileID: 2427242778297020116}

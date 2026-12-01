@@ -20235,6 +20235,7 @@ Transform:
   - {fileID: 702260507}
   - {fileID: 1009461248}
   - {fileID: 431674376}
+  - {fileID: 1188497201}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &410067849
@@ -55285,27 +55286,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1188497201}
-  - component: {fileID: 1188497200}
+  - component: {fileID: 1188497202}
   m_Layer: 0
-  m_Name: SceneChanger stage1
+  m_Name: setumei
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1188497200
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1188497199}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4a2bc556b809834fa30b38d26e0e73c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneChanger
-  sceneName: StageSelect
 --- !u!4 &1188497201
 Transform:
   m_ObjectHideFlags: 0
@@ -55314,13 +55302,26 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1188497199}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 231.2953, y: 0, z: 1217.5902}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -728.7047, y: -540, z: 1217.5902}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 409254757}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1188497202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1188497199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 316b63f62f9916340ab834a362bf5b87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneChange
+  targetScene: {fileID: 102900000, guid: f3864a509dcab294db283c0a522ac4f0, type: 3}
 --- !u!1 &1191147454
 GameObject:
   m_ObjectHideFlags: 0
@@ -85944,8 +85945,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1188497200}
-        m_TargetAssemblyTypeName: SceneChanger, Assembly-CSharp
+      - m_Target: {fileID: 1188497202}
+        m_TargetAssemblyTypeName: SceneChange, Assembly-CSharp
         m_MethodName: ChangeScene
         m_Mode: 1
         m_Arguments:
@@ -95882,4 +95883,3 @@ SceneRoots:
   - {fileID: 663958121}
   - {fileID: 230595018}
   - {fileID: 794040461}
-  - {fileID: 1188497201}
