@@ -1374,7 +1374,7 @@ Transform:
   m_GameObject: {fileID: 284272589}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 623.5, y: 0, z: 90.06}
+  m_LocalPosition: {x: -5.4, y: 0, z: -4.03}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2464,7 +2464,7 @@ MonoBehaviour:
   routeGoalPoint: {fileID: 284272590}
   playerAnimator: {fileID: 0}
   mazeRoot: {fileID: 0}
-  autoShowGoalRouteOnGrab: 1
+  refreshVisibleRouteOnGrab: 1
 --- !u!114 &769087207
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3535,6 +3535,7 @@ GameObject:
   - component: {fileID: 1204271875}
   - component: {fileID: 1204271874}
   - component: {fileID: 1204271873}
+  - component: {fileID: 1204271881}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -3606,6 +3607,7 @@ MonoBehaviour:
   grabDistance: 3
   playerCamera: {fileID: 117646381}
   holdPoint: {fileID: 1846305523}
+  releaseFallHeight: -4
 --- !u!54 &1204271876
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3733,6 +3735,20 @@ Transform:
   - {fileID: 1845314795}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1204271881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204271872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928a32dfcd981034092b6dd4b542d6d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonPressInteraction
+  buttonTarget: {fileID: 1843344816}
+  buttonDistance: 2
 --- !u!1 &1221030615
 GameObject:
   m_ObjectHideFlags: 0
@@ -6119,7 +6135,7 @@ Transform:
   m_GameObject: {fileID: 1843344812}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.96, y: 1.201, z: 5.32}
+  m_LocalPosition: {x: -3.39, y: 1.201, z: 11.75}
   m_LocalScale: {x: 0.15604894, y: 0.4151493, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
