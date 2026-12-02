@@ -12,6 +12,9 @@ TagManager:
   - Button
   - Box
   - Wall
+  - Item
+  - Enemy
+  - Gimick
   layers:
   - Default
   - TransparentFX
