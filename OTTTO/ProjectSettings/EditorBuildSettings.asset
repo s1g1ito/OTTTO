@@ -32,7 +32,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/stage5.unity
     guid: c6631d3c2141ec84aa1b18b8bf675745
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/Player.unity
     guid: 42a43cfc20af8264d957b9ec52e5c48a
   - enabled: 1
