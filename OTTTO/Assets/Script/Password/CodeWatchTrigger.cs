@@ -23,6 +23,9 @@ public class CodeWatchTrigger : MonoBehaviour
     [Header("Code”»’è")]
     public Collider codeCollider;
 
+    [Header("SlowPlate")]
+    public GameObject[] slowPlates;
+
     private float watchTimer = 0f;
     private bool triggered = false;
     private bool wasWatching = false;
@@ -102,6 +105,18 @@ public class CodeWatchTrigger : MonoBehaviour
             Debug.LogError(
                 "yCodeWatchzEnemyHunter‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñI"
             );
+        }
+
+        // ==========================================
+        // SlowPlate‚ğÅ‰‚Í”ñ•\¦
+        // ==========================================
+
+        foreach (GameObject plate in slowPlates)
+        {
+            if (plate != null)
+            {
+                plate.SetActive(false);
+            }
         }
     }
 
@@ -307,7 +322,7 @@ public class CodeWatchTrigger : MonoBehaviour
         );
 
         Debug.Log(
-            "yCodeWatchzš 3•b’B¬ š"
+            "yCodeWatchz3•b’B¬"
         );
 
         Debug.Log(
@@ -343,12 +358,26 @@ public class CodeWatchTrigger : MonoBehaviour
         hunter.StartChase();
 
 
-        Debug.Log(
-            "yCodeWatchzStartChase()‚ğŒÄ‚Ño‚µ‚Ü‚µ‚½I"
-        );
+        // ==========================================
+        // SlowPlate‚ğoŒ»‚³‚¹‚é
+        // ==========================================
+
+        foreach (GameObject plate in slowPlates)
+        {
+            if (plate != null)
+            {
+                plate.SetActive(true);
+
+                Debug.Log(
+                    "yCodeWatchzSlowPlate‚ğoŒ»‚³‚¹‚Ü‚µ‚½F" +
+                    plate.name
+                );
+            }
+        }
+
 
         Debug.Log(
-            "================================"
+            "yCodeWatchzStartChase()‚ğŒÄ‚Ño‚µ‚Ü‚µ‚½I"
         );
     }
 }
