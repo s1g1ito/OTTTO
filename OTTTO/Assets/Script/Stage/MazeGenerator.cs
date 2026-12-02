@@ -8,6 +8,10 @@ public class MazeGenerator : MonoBehaviour
     [Min(1)] public int width = 10;
     [Min(1)] public int height = 10;
 
+    [Header("迷路の分岐設定")]
+    [Range(0f, 1f)]
+    [SerializeField] private float extraWallRemovalRate = 0.1f;
+
     private System.Random random = new System.Random();
     private MazeCellModel[,] maze;
 
@@ -286,6 +290,7 @@ public class MazeGenerator : MonoBehaviour
         }
 
         GenerateMazePath(0, 0);
+        RemoveExtraWalls();
 
         if (removeGoalWall)
         {
@@ -438,6 +443,42 @@ public class MazeGenerator : MonoBehaviour
         }
 
         return directions;
+    }
+
+    // =====================================
+    // 内部の壁を追加撤去してループを作る
+    // =====================================
+
+    private void RemoveExtraWalls()
+    {
+        float rate = Mathf.Clamp01(extraWallRemovalRate);
+        if (rate <= 0f) return;
+
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                // 右隣との壁（外周は対象外）
+                if (x + 1 < width &&
+                    maze[x, y].HasWall(MazeCellModel.Wall.Right) &&
+                    maze[x + 1, y].HasWall(MazeCellModel.Wall.Left) &&
+                    random.NextDouble() < rate)
+                {
+                    maze[x, y].RemoveWall(MazeCellModel.Wall.Right);
+                    maze[x + 1, y].RemoveWall(MazeCellModel.Wall.Left);
+                }
+
+                // 上隣との壁（外周は対象外）
+                if (y + 1 < height &&
+                    maze[x, y].HasWall(MazeCellModel.Wall.Top) &&
+                    maze[x, y + 1].HasWall(MazeCellModel.Wall.Bottom) &&
+                    random.NextDouble() < rate)
+                {
+                    maze[x, y].RemoveWall(MazeCellModel.Wall.Top);
+                    maze[x, y + 1].RemoveWall(MazeCellModel.Wall.Bottom);
+                }
+            }
+        }
     }
 
     // =====================================
