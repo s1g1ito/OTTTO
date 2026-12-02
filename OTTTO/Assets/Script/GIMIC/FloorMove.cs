@@ -370,13 +370,6 @@ public class FloorMove : MonoBehaviour
 
             holeIndexes.Add(index);
 
-            if (showDebugLog)
-            {
-                Debug.Log(
-                    "ÅyFloorMoveÅzóéÇ∆ÇµåäÅF" +
-                    floors[index].name
-                );
-            }
         }
 
         return true;

@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class RouteTargetSwitcher : MonoBehaviour
 {
@@ -23,21 +24,25 @@ public class RouteTargetSwitcher : MonoBehaviour
     private Transform mazeRoot;
 
     [Header("ルート切り替え設定")]
-    [Tooltip("箱を掴んだ瞬間にゴールへのルートを表示")]
+    [Tooltip(
+        "ルート表示中に箱を掴んだ場合だけ、" +
+        "ゴールへのルートに更新します"
+    )]
+    [FormerlySerializedAs("autoShowGoalRouteOnGrab")]
     [SerializeField]
-    private bool autoShowGoalRouteOnGrab = true;
+    private bool refreshVisibleRouteOnGrab = true;
 
     // 箱を一度でも掴んだか
     private bool hasGrabbedBox = false;
 
-    // 前のフレームで箱を持っていたか
+    // 前フレームで箱を持っていたか
     private bool wasHolding = false;
 
     // 最後に確認した迷路のID
     private int lastMazeId = 0;
 
     // ==============================
-    // Start
+    // 初期設定
     // ==============================
 
     private void Start()
@@ -62,17 +67,18 @@ public class RouteTargetSwitcher : MonoBehaviour
         hasGrabbedBox = false;
         wasHolding = IsHoldingBox();
 
-        // 最初は箱を目的地にする
+        // 初期状態では箱へ案内
+        // ただしルートは自動表示しない
         SetRouteTarget(false);
     }
 
     // ==============================
-    // 毎フレーム確認
+    // 毎フレームの確認
     // ==============================
 
     private void LateUpdate()
     {
-        // 迷路の再生成を確認
+        // 迷路が再生成されたか確認
         int currentMazeId = GetMazeId();
 
         if (currentMazeId != 0 &&
@@ -82,7 +88,6 @@ public class RouteTargetSwitcher : MonoBehaviour
             lastMazeId = currentMazeId;
 
             ResetRouteTarget();
-
             return;
         }
 
@@ -92,10 +97,10 @@ public class RouteTargetSwitcher : MonoBehaviour
             lastMazeId = currentMazeId;
         }
 
-        // 箱を持っているか確認
+        // 箱の保持状態を確認
         bool isHolding = IsHoldingBox();
 
-        // 箱を掴んだ瞬間
+        // 初めて箱を掴んだ瞬間
         if (!hasGrabbedBox &&
             isHolding &&
             !wasHolding)
@@ -121,6 +126,24 @@ public class RouteTargetSwitcher : MonoBehaviour
     }
 
     // ==============================
+    // 現在ルートが表示中か
+    // ==============================
+
+    private bool IsRouteVisible()
+    {
+        if (minimapRoute == null ||
+            minimapRoute.routeLine == null)
+        {
+            return false;
+        }
+
+        LineRenderer line = minimapRoute.routeLine;
+
+        return line.enabled &&
+               line.positionCount >= 2;
+    }
+
+    // ==============================
     // 初めて箱を掴んだとき
     // ==============================
 
@@ -131,20 +154,39 @@ public class RouteTargetSwitcher : MonoBehaviour
             return;
         }
 
+        // 先に、ルートが表示されているかを保存
+        bool wasRouteVisible =
+            IsRouteVisible();
+
         hasGrabbedBox = true;
 
         Debug.Log(
-            "【RouteTargetSwitcher】箱を掴みました！"
+            "【RouteTargetSwitcher】箱を掴みました"
         );
 
-        // ゴールへ目的地を変更し、
-        // 自動的にルートを再表示する
-        SetRouteTarget(autoShowGoalRouteOnGrab);
+        // すでにルートを表示していた場合だけ
+        // ゴールへのルートを再計算する
+        bool shouldRefresh =
+            refreshVisibleRouteOnGrab &&
+            wasRouteVisible;
 
-        Debug.Log(
-            "【RouteTargetSwitcher】" +
-            "案内先をゴールに切り替えました"
-        );
+        SetRouteTarget(shouldRefresh);
+
+        if (shouldRefresh)
+        {
+            Debug.Log(
+                "【RouteTargetSwitcher】" +
+                "表示中のルートをゴールへ更新しました"
+            );
+        }
+        else
+        {
+            Debug.Log(
+                "【RouteTargetSwitcher】" +
+                "案内先をゴールに変更しました。" +
+                "次にボタンを押すと表示されます"
+            );
+        }
     }
 
     // ==============================
@@ -159,7 +201,6 @@ public class RouteTargetSwitcher : MonoBehaviour
                 "【RouteTargetSwitcher】" +
                 "MinimapRouteがありません"
             );
-
             return;
         }
 
@@ -172,38 +213,32 @@ public class RouteTargetSwitcher : MonoBehaviour
         {
             Debug.LogWarning(
                 "【RouteTargetSwitcher】" +
-                "目的地が設定されていません"
+                "目的地が未設定です"
             );
-
             return;
         }
 
-        // ルートの目的地を変更
+        // 目的地を設定
         minimapRoute.goal = newTarget;
 
-        Debug.Log(
-            "【RouteTargetSwitcher】" +
-            "現在の目的地：" +
-            newTarget.name
-        );
-
-        // 古いルートを消す
+        // 古い目的地への線を消す
         if (minimapRoute.routeLine != null)
         {
             minimapRoute.routeLine.enabled = false;
             minimapRoute.routeLine.positionCount = 0;
         }
 
-        // 新しい目的地までルートを再計算
+        // ボタンを押して表示中だった場合だけ
+        // 新しい目的地へのルートを表示
         if (showRoute)
         {
-            Debug.Log(
-                "【RouteTargetSwitcher】" +
-                "ゴールへのルートを再計算します"
-            );
-
             minimapRoute.ShowRoute();
         }
+
+        Debug.Log(
+            "【RouteTargetSwitcher】現在の目的地：" +
+            newTarget.name
+        );
     }
 
     // ==============================
@@ -214,20 +249,21 @@ public class RouteTargetSwitcher : MonoBehaviour
     {
         hasGrabbedBox = false;
 
-        // 掴み状態の変化を再検出できるようにする
+        // 現在の保持状態を記録する
         wasHolding = IsHoldingBox();
 
-        // 箱へのルートに戻す
+        // 箱への案内に戻す
+        // リスポーン直後は自動表示しない
         SetRouteTarget(false);
 
         Debug.Log(
             "【RouteTargetSwitcher】" +
-            "迷路再生成！案内先をKeyBoxに戻しました"
+            "迷路再生成。案内先をKeyBoxに戻しました"
         );
     }
 
     // ==============================
-    // 迷路のIDを取得
+    // 迷路を識別する
     // ==============================
 
     private int GetMazeId()

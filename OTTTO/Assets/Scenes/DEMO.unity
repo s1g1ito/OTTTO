@@ -6473,7 +6473,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_TagString
@@ -6516,7 +6516,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 188173973}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d890b8ba43372b4b8357ef951a3176f, type: 3}
   m_Name: 
@@ -6600,7 +6600,7 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.5
   m_Height: 2
@@ -18990,6 +18990,17 @@ MonoBehaviour:
   pressurePlate: {fileID: 684678982}
   keyBox: {fileID: 570193240}
   keyBoxStartPoint: {fileID: 2026689258}
+  randomizeKeyBoxPosition: 1
+  keyBoxSpawnHeight: 1
+  excludeKeyBoxStartCell: 1
+  excludeKeyBoxGoalCell: 1
+  maxKeyBoxSpawnAttempts: 150
+  teleportFallenKeyBox: 1
+  keyBoxFallHeight: -5
+  keyBoxGroundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  floorMove: {fileID: 1610610932}
   randomizePuzzlePieces: 0
   puzzlePieceSourceRoot: {fileID: 0}
   puzzlePiecesSpawnRoot: {fileID: 0}
@@ -23297,7 +23308,7 @@ MonoBehaviour:
   routeGoalPoint: {fileID: 2018581495}
   playerAnimator: {fileID: 815573752}
   mazeRoot: {fileID: 393602823}
-  autoShowGoalRouteOnGrab: 1
+  refreshVisibleRouteOnGrab: 1
 --- !u!1 &650891256
 GameObject:
   m_ObjectHideFlags: 0
@@ -28970,6 +28981,7 @@ MonoBehaviour:
   grabDistance: 3
   playerCamera: {fileID: 68816667}
   holdPoint: {fileID: 595268406}
+  releaseFallHeight: -4
 --- !u!54 &815573755
 Rigidbody:
   m_ObjectHideFlags: 0

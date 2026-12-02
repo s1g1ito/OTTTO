@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ public class MazeGenerator : MonoBehaviour
 
     [Header("スタート設定")]
     [SerializeField] private Transform player;
-     private Transform startPoint;
+    private Transform startPoint;
     [SerializeField] private float playerHeight = 1f;
 
     [Header("ゴール設定")]
@@ -25,8 +26,7 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField] private float goalHeight = 0f;
 
     [Header("ゴールの壁設定")]
-    private GoalWallSide goalWallSide =
-        GoalWallSide.Top;
+    private GoalWallSide goalWallSide = GoalWallSide.Top;
 
     [SerializeField] private bool removeGoalWall = true;
 
@@ -42,22 +42,61 @@ public class MazeGenerator : MonoBehaviour
     private Vector3 initialKeyBoxPosition;
     private Quaternion initialKeyBoxRotation;
 
+    [Header("KeyBoxランダム配置")]
+    [SerializeField]
+    private bool randomizeKeyBoxPosition = true;
+
+    [Tooltip("床の上面から箱の中心までの高さ")]
+    [SerializeField]
+    private float keyBoxSpawnHeight = 1f;
+
+    [Tooltip("スタートマスには箱を配置しない")]
+    [SerializeField]
+    private bool excludeKeyBoxStartCell = true;
+
+    [Tooltip("ゴールマスには箱を配置しない")]
+    [SerializeField]
+    private bool excludeKeyBoxGoalCell = true;
+
+    [Tooltip("箱の配置を試す最大回数")]
+    [Min(1)]
+    [SerializeField]
+    private int maxKeyBoxSpawnAttempts = 150;
+
+    [Header("KeyBox落下時の復帰")]
+    [SerializeField]
+    private bool teleportFallenKeyBox = true;
+
+    [SerializeField]
+    private float keyBoxFallHeight = -5f;
+
+    [Header("KeyBoxの床確認")]
+    [Tooltip("床のRaycastに使用するLayer")]
+    [SerializeField]
+    private LayerMask keyBoxGroundMask = ~0;
+
+    [Tooltip("FloorMoveに登録された床を優先して確認")]
+    [SerializeField]
+    private FloorMove floorMove;
+
     [Header("パズルピースのランダム配置")]
-    [SerializeField] private bool randomizePuzzlePieces = false;
+    [SerializeField]
+    private bool randomizePuzzlePieces = false;
 
-    [SerializeField] private Transform puzzlePieceSourceRoot;
-    [SerializeField] private Transform puzzlePiecesSpawnRoot;
+    [SerializeField]
+    private Transform puzzlePieceSourceRoot;
 
-     private float puzzlePieceHeight = 1f;
+    [SerializeField]
+    private Transform puzzlePiecesSpawnRoot;
 
-     private bool excludeStartCell = true;
-     private bool excludeGoalCell = true;
+    private float puzzlePieceHeight = 1f;
 
-    // 元の8個のパズルピースを保存
+    private bool excludeStartCell = true;
+    private bool excludeGoalCell = true;
+
     private List<GameObject> puzzlePieceTemplates =
         new List<GameObject>();
 
-    // ランダム配置したパズルピース
     private List<GameObject> spawnedPuzzlePieces =
         new List<GameObject>();
 
@@ -67,25 +106,73 @@ public class MazeGenerator : MonoBehaviour
         Right
     }
 
+    // =====================================
+    // Awake
+    // =====================================
+
     private void Awake()
     {
-        // 箱の初期位置を保存
         if (keyBox != null)
         {
             initialKeyBoxPosition = keyBox.position;
             initialKeyBoxRotation = keyBox.rotation;
         }
 
-        // パズルピースの生成元を登録
+        if (floorMove == null)
+        {
+            floorMove =
+                FindFirstObjectByType<FloorMove>();
+        }
+
         InitializePuzzlePieces();
     }
+
+    // =====================================
+    // Start
+    // =====================================
 
     private void Start()
     {
         GenerateMaze();
     }
 
+    // =====================================
+    // Update
+    // KeyBoxが落下したらランダム再配置
+    // =====================================
+
+    private void Update()
+    {
+        if (!teleportFallenKeyBox ||
+            keyBox == null ||
+            !keyBox.gameObject.activeInHierarchy)
+        {
+            return;
+        }
+
+        // プレイヤーが持っている箱は
+        // 落下判定によるワープ対象から除外する
+        if (player != null &&
+            keyBox.transform.IsChildOf(player))
+        {
+            return;
+        }
+
+        if (keyBox.position.y < keyBoxFallHeight)
+        {
+            Debug.Log(
+                "【MazeGenerator】" +
+                "KeyBoxの落下を検知しました"
+            );
+
+            PlaceKeyBoxRandomly(true);
+        }
+    }
+
+    // =====================================
     // パズルピースの生成元を登録
+    // =====================================
+
     private void InitializePuzzlePieces()
     {
         if (!randomizePuzzlePieces)
@@ -96,7 +183,8 @@ public class MazeGenerator : MonoBehaviour
         if (puzzlePieceSourceRoot == null)
         {
             Debug.LogWarning(
-                "Puzzle Piece Source Rootが未設定です");
+                "Puzzle Piece Source Rootが未設定です"
+            );
             return;
         }
 
@@ -105,18 +193,20 @@ public class MazeGenerator : MonoBehaviour
         foreach (Transform child in puzzlePieceSourceRoot)
         {
             puzzlePieceTemplates.Add(child.gameObject);
-
-            // 元のピースは生成元として保存するため非表示
             child.gameObject.SetActive(false);
         }
 
         Debug.Log(
             "パズルピースの生成元を" +
             puzzlePieceTemplates.Count +
-            "個登録しました");
+            "個登録しました"
+        );
     }
 
-    // 既存の迷路を削除
+    // =====================================
+    // 古い迷路を削除
+    // =====================================
+
     public void ClearMaze()
     {
         if (root == null)
@@ -124,15 +214,15 @@ public class MazeGenerator : MonoBehaviour
             return;
         }
 
-        List<GameObject> tempList =
+        List<GameObject> objects =
             new List<GameObject>();
 
         foreach (Transform child in root)
         {
-            tempList.Add(child.gameObject);
+            objects.Add(child.gameObject);
         }
 
-        foreach (GameObject obj in tempList)
+        foreach (GameObject obj in objects)
         {
             if (Application.isPlaying)
             {
@@ -146,20 +236,24 @@ public class MazeGenerator : MonoBehaviour
         }
     }
 
-    // 迷路をランダム生成
+    // =====================================
+    // 迷路生成
+    // =====================================
+
     public void GenerateMaze()
     {
-        if (width <= 0 || height <= 0 ||
+        if (width <= 0 ||
+            height <= 0 ||
             root == null ||
             mazeCellPrefab == null ||
             cellScale <= 0f)
         {
             Debug.LogError(
-                "MazeGeneratorの設定を確認してください");
+                "MazeGeneratorの設定を確認してください"
+            );
             return;
         }
 
-        // 大切なオブジェクトが削除されないよう確認
         if (IsInsideMazeRoot(player) ||
             IsInsideMazeRoot(startPoint) ||
             IsInsideMazeRoot(goal) ||
@@ -173,17 +267,14 @@ public class MazeGenerator : MonoBehaviour
         {
             Debug.LogError(
                 "Player、Goal、ギミック類を" +
-                "MazeRootの子にしないでください");
+                "MazeRootの子にしないでください"
+            );
             return;
         }
 
-        // 以前の迷路を削除
         ClearMaze();
-
-        // 以前生成したパズルピースを削除
         ClearSpawnedPuzzlePieces();
 
-        // 迷路データ作成
         maze = new MazeCellModel[width, height];
 
         for (int x = 0; x < width; x++)
@@ -194,16 +285,13 @@ public class MazeGenerator : MonoBehaviour
             }
         }
 
-        // 深さ優先探索で迷路生成
         GenerateMazePath(0, 0);
 
-        // ゴールの外壁を削除
         if (removeGoalWall)
         {
             RemoveGoalWall();
         }
 
-        // 迷路のPrefabを生成
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -227,24 +315,25 @@ public class MazeGenerator : MonoBehaviour
                 if (cell == null)
                 {
                     Debug.LogError(
-                        "MazeCellが設定されていません");
+                        "MazeCellが設定されていません"
+                    );
                     continue;
                 }
 
                 cell.transform.localScale *= cellScale;
                 cell.name = $"{x}-{y}";
-
                 cell.Setup(maze[x, y]);
             }
         }
 
-        // スタートとゴールを自動配置
         SetStartAndGoal();
 
-        // 箱と感圧板を初期化
+        // 生成したColliderの位置を反映
+        Physics.SyncTransforms();
+
+        // 箱のランダム配置もここで実行
         ResetGimmick();
 
-        // パズルピースをランダム配置
         if (randomizePuzzlePieces)
         {
             RandomizePuzzlePieces();
@@ -252,18 +341,21 @@ public class MazeGenerator : MonoBehaviour
 
         Physics.SyncTransforms();
 
-        Debug.Log("迷路とギミックを生成しました");
+        Debug.Log(
+            "迷路とギミックを生成しました"
+        );
     }
 
-    // 死亡時に迷路を再生成
+    // =====================================
+    // 迷路再生成
+    // =====================================
+
     public void RestartMaze()
     {
         Debug.Log("迷路を再生成します");
-
         GenerateMaze();
     }
 
-    // MazeRootの子かどうかを確認
     private bool IsInsideMazeRoot(Transform target)
     {
         if (target == null || root == null)
@@ -271,10 +363,14 @@ public class MazeGenerator : MonoBehaviour
             return false;
         }
 
-        return target == root || target.IsChildOf(root);
+        return target == root ||
+               target.IsChildOf(root);
     }
 
+    // =====================================
     // 深さ優先探索
+    // =====================================
+
     private void GenerateMazePath(int x, int y)
     {
         MazeCellModel currentCell = maze[x, y];
@@ -285,8 +381,10 @@ public class MazeGenerator : MonoBehaviour
             int newX = x + direction.Item1;
             int newY = y + direction.Item2;
 
-            if (newX >= 0 && newY >= 0 &&
-                newX < width && newY < height)
+            if (newX >= 0 &&
+                newY >= 0 &&
+                newX < width &&
+                newY < height)
             {
                 MazeCellModel neighbourCell =
                     maze[newX, newY];
@@ -304,7 +402,6 @@ public class MazeGenerator : MonoBehaviour
         }
     }
 
-    // 探索方向をランダム化
     private List<(int, int, MazeCellModel.Wall, MazeCellModel.Wall)>
         ShuffleDirections()
     {
@@ -343,7 +440,10 @@ public class MazeGenerator : MonoBehaviour
         return directions;
     }
 
+    // =====================================
     // ゴールの外壁を削除
+    // =====================================
+
     private void RemoveGoalWall()
     {
         MazeCellModel goalCell =
@@ -352,16 +452,21 @@ public class MazeGenerator : MonoBehaviour
         if (goalWallSide == GoalWallSide.Top)
         {
             goalCell.RemoveWall(
-                MazeCellModel.Wall.Top);
+                MazeCellModel.Wall.Top
+            );
         }
         else
         {
             goalCell.RemoveWall(
-                MazeCellModel.Wall.Right);
+                MazeCellModel.Wall.Right
+            );
         }
     }
 
-    // スタートとゴールを自動配置
+    // =====================================
+    // プレイヤーとゴール配置
+    // =====================================
+
     private void SetStartAndGoal()
     {
         Vector3 startPosition = new Vector3(
@@ -376,11 +481,9 @@ public class MazeGenerator : MonoBehaviour
         }
 
         SetPlayerPosition(startPosition);
-
         SetGoalPosition();
     }
 
-    // プレイヤー配置
     private void SetPlayerPosition(Vector3 position)
     {
         if (player == null)
@@ -397,7 +500,8 @@ public class MazeGenerator : MonoBehaviour
         if (player == null)
         {
             Debug.LogWarning(
-                "Playerが設定されていません");
+                "Playerが設定されていません"
+            );
             return;
         }
 
@@ -406,9 +510,13 @@ public class MazeGenerator : MonoBehaviour
 
         if (rb != null)
         {
+            if (!rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+
             rb.position = position;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
         }
         else
         {
@@ -416,13 +524,13 @@ public class MazeGenerator : MonoBehaviour
         }
     }
 
-    // 右上の外壁にゴールを配置
     private void SetGoalPosition()
     {
         if (goal == null)
         {
             Debug.LogWarning(
-                "Goalが設定されていません");
+                "Goalが設定されていません"
+            );
             return;
         }
 
@@ -454,40 +562,39 @@ public class MazeGenerator : MonoBehaviour
             );
         }
 
-        // DoorMoveの初期位置を再設定
         DoorMove[] doors =
             goal.GetComponentsInChildren<DoorMove>(true);
 
         foreach (DoorMove door in doors)
         {
-            bool isChild = door.transform != goal;
+            bool isChild =
+                door.transform != goal;
+
             door.InitializeDoor(isChild);
         }
 
         Debug.Log(
-            "ゴールを配置しました：" + wallPosition);
+            "ゴールを配置しました：" + wallPosition
+        );
     }
 
-    // 箱と感圧板の初期化
+    // =====================================
+    // 感圧板・箱の初期化
+    // =====================================
+
     private void ResetGimmick()
     {
         if (keyBox != null)
         {
-            Vector3 boxPosition =
-                keyBoxStartPoint != null
-                ? keyBoxStartPoint.position
-                : initialKeyBoxPosition;
+            // まず通常の初期位置へ戻す
+            ResetKeyBoxToStart();
 
-            Quaternion boxRotation =
-                keyBoxStartPoint != null
-                ? keyBoxStartPoint.rotation
-                : initialKeyBoxRotation;
-
-            keyBox.linearVelocity = Vector3.zero;
-            keyBox.angularVelocity = Vector3.zero;
-
-            keyBox.position = boxPosition;
-            keyBox.rotation = boxRotation;
+            // ランダム配置が有効なら
+            // 新しい迷路のどこかへ移動
+            if (randomizeKeyBoxPosition)
+            {
+                PlaceKeyBoxRandomly(false);
+            }
         }
 
         if (pressurePlate != null)
@@ -496,16 +603,335 @@ public class MazeGenerator : MonoBehaviour
         }
     }
 
-    // ===================================
+    // =====================================
+    // 箱を通常の初期位置へ戻す
+    // =====================================
+
+    private void ResetKeyBoxToStart()
+    {
+        if (keyBox == null)
+        {
+            return;
+        }
+
+        Vector3 position =
+            keyBoxStartPoint != null
+            ? keyBoxStartPoint.position
+            : initialKeyBoxPosition;
+
+        Quaternion rotation =
+            keyBoxStartPoint != null
+            ? keyBoxStartPoint.rotation
+            : initialKeyBoxRotation;
+
+        TeleportKeyBox(position, rotation);
+    }
+
+    // =====================================
+    // KeyBoxを迷路内にランダム配置
+    // =====================================
+
+    private void PlaceKeyBoxRandomly(bool isFallRecovery)
+    {
+        if (keyBox == null)
+        {
+            return;
+        }
+
+        if (floorMove == null)
+        {
+            floorMove =
+                FindFirstObjectByType<FloorMove>();
+        }
+
+        if (width <= 0 ||
+            height <= 0 ||
+            cellScale <= 0f)
+        {
+            Debug.LogError(
+                "【MazeGenerator】迷路設定が不正です"
+            );
+            return;
+        }
+
+        // 配置可能なマスの一覧
+        List<Vector2Int> cells =
+            new List<Vector2Int>();
+
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                // スタートを除外
+                if (excludeKeyBoxStartCell &&
+                    x == 0 &&
+                    y == 0)
+                {
+                    continue;
+                }
+
+                // ゴールを除外
+                if (excludeKeyBoxGoalCell &&
+                    x == width - 1 &&
+                    y == height - 1)
+                {
+                    continue;
+                }
+
+                cells.Add(new Vector2Int(x, y));
+            }
+        }
+
+        // ランダムに並び替える
+        for (int i = 0; i < cells.Count; i++)
+        {
+            int randomIndex =
+                random.Next(i, cells.Count);
+
+            Vector2Int temp = cells[i];
+
+            cells[i] = cells[randomIndex];
+            cells[randomIndex] = temp;
+        }
+
+        int attempts = Mathf.Min(
+            cells.Count,
+            Mathf.Max(1, maxKeyBoxSpawnAttempts)
+        );
+
+        // 最初に有効な床が見つかった場所を使う
+        for (int i = 0; i < attempts; i++)
+        {
+            Vector2Int cell = cells[i];
+
+            Vector3 cellCenter = new Vector3(
+                cell.x * cellScale,
+                0f,
+                cell.y * cellScale
+            );
+
+            // 落下復帰時は、同じマスを避ける
+            if (isFallRecovery)
+            {
+                Vector2 currentPosition = new Vector2(
+                    keyBox.position.x,
+                    keyBox.position.z
+                );
+
+                Vector2 candidatePosition = new Vector2(
+                    cellCenter.x,
+                    cellCenter.z
+                );
+
+                if (Vector2.Distance(
+                    currentPosition,
+                    candidatePosition
+                ) < cellScale * 0.5f)
+                {
+                    continue;
+                }
+            }
+
+            // 床が存在するか確認
+            if (!TryGetValidFloorHeight(
+                cellCenter,
+                out float groundHeight))
+            {
+                continue;
+            }
+
+            // 箱を床の少し上に配置
+            Vector3 spawnPosition = new Vector3(
+                cellCenter.x,
+                groundHeight + keyBoxSpawnHeight,
+                cellCenter.z
+            );
+
+            TeleportKeyBox(
+                spawnPosition,
+                initialKeyBoxRotation
+            );
+
+            Debug.Log(
+                "【MazeGenerator】" +
+                (isFallRecovery
+                    ? "落下したKeyBoxをランダム復帰："
+                    : "KeyBoxをランダム配置：") +
+                spawnPosition
+            );
+
+            return;
+        }
+
+        // 安全な床が見つからなかった場合
+        Debug.LogWarning(
+            "【MazeGenerator】" +
+            "安全な床が見つかりませんでした。" +
+            "KeyBoxを初期位置に戻します。"
+        );
+
+        ResetKeyBoxToStart();
+    }
+
+    // =====================================
+    // 指定したマスに床があるか確認
+    // =====================================
+
+    private bool TryGetValidFloorHeight(
+        Vector3 cellCenter,
+        out float groundHeight)
+    {
+        groundHeight = 0f;
+
+        // 床の上から下向きにRaycast
+        Vector3 origin =
+            cellCenter + Vector3.up * 5f;
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            origin,
+            Vector3.down,
+            15f,
+            keyBoxGroundMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        bool found = false;
+        float closestFloorHeight = float.NegativeInfinity;
+
+        foreach (RaycastHit hit in hits)
+        {
+            Collider col = hit.collider;
+
+            if (col == null)
+            {
+                continue;
+            }
+
+            // 箱自身のColliderは除外
+            if (keyBox != null &&
+                (col.transform == keyBox.transform ||
+                 col.transform.IsChildOf(
+                     keyBox.transform)))
+            {
+                continue;
+            }
+
+            // PlayerのColliderは除外
+            if (player != null &&
+                (col.transform == player ||
+                 col.transform.IsChildOf(player)))
+            {
+                continue;
+            }
+
+            // 水平に近い床だけ採用
+            if (hit.normal.y < 0.7f)
+            {
+                continue;
+            }
+
+            // 迷路の床面から大きく離れた
+            // 高いオブジェクトは除外
+            if (Mathf.Abs(hit.point.y) > 1.5f)
+            {
+                continue;
+            }
+
+            // FloorMoveがある場合、
+            // 登録済みの有効な床に限定する
+            if (!IsRegisteredActiveFloor(col))
+            {
+                continue;
+            }
+
+            if (!found ||
+                hit.point.y > closestFloorHeight)
+            {
+                closestFloorHeight = hit.point.y;
+                found = true;
+            }
+        }
+
+        if (found)
+        {
+            groundHeight = closestFloorHeight;
+        }
+
+        return found;
+    }
+
+    // =====================================
+    // FloorMoveの有効な床か確認
+    // =====================================
+
+    private bool IsRegisteredActiveFloor(
+        Collider groundCollider)
+    {
+        if (floorMove == null ||
+            floorMove.floors == null ||
+            floorMove.floors.Length == 0)
+        {
+            // FloorMoveがないステージでは
+            // 通常の床Colliderを利用する
+            return true;
+        }
+
+        foreach (GameObject floor in floorMove.floors)
+        {
+            if (floor == null ||
+                !floor.activeInHierarchy)
+            {
+                continue;
+            }
+
+            // 登録された床自身またはその子Collider
+            if (groundCollider.transform == floor.transform ||
+                groundCollider.transform.IsChildOf(
+                    floor.transform))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // =====================================
+    // Rigidbodyを安全にテレポート
+    // =====================================
+
+    private void TeleportKeyBox(
+        Vector3 position,
+        Quaternion rotation)
+    {
+        if (keyBox == null)
+        {
+            return;
+        }
+
+        if (!keyBox.isKinematic)
+        {
+            keyBox.linearVelocity = Vector3.zero;
+            keyBox.angularVelocity = Vector3.zero;
+        }
+
+        keyBox.position = position;
+        keyBox.rotation = rotation;
+
+        Physics.SyncTransforms();
+    }
+
+    // =====================================
     // パズルピースのランダム配置
-    // ===================================
+    // =====================================
 
     private void RandomizePuzzlePieces()
     {
         if (puzzlePieceTemplates.Count == 0)
         {
             Debug.LogWarning(
-                "パズルピースが登録されていません");
+                "パズルピースが登録されていません"
+            );
             return;
         }
 
@@ -514,24 +940,26 @@ public class MazeGenerator : MonoBehaviour
             ? puzzlePiecesSpawnRoot
             : transform;
 
-        // 元のピースが入った親は生成先にしない
         if (puzzlePieceSourceRoot != null &&
             (spawnParent == puzzlePieceSourceRoot ||
-             spawnParent.IsChildOf(puzzlePieceSourceRoot)))
+             spawnParent.IsChildOf(
+                 puzzlePieceSourceRoot)))
         {
             Debug.LogError(
-                "生成先はPuzzPieceとは別のオブジェクトにしてください");
+                "生成先はPuzzPieceとは別の" +
+                "オブジェクトにしてください"
+            );
             return;
         }
 
         if (!spawnParent.gameObject.activeInHierarchy)
         {
             Debug.LogError(
-                "パズルピースの生成先が非アクティブです");
+                "パズルピースの生成先が非アクティブです"
+            );
             return;
         }
 
-        // 配置可能なマス一覧
         List<Vector2Int> availableCells =
             new List<Vector2Int>();
 
@@ -539,14 +967,13 @@ public class MazeGenerator : MonoBehaviour
         {
             for (int y = 0; y < height; y++)
             {
-                // スタートマスを除外
                 if (excludeStartCell &&
-                    x == 0 && y == 0)
+                    x == 0 &&
+                    y == 0)
                 {
                     continue;
                 }
 
-                // ゴールマスを除外
                 if (excludeGoalCell &&
                     x == width - 1 &&
                     y == height - 1)
@@ -555,20 +982,20 @@ public class MazeGenerator : MonoBehaviour
                 }
 
                 availableCells.Add(
-                    new Vector2Int(x, y));
+                    new Vector2Int(x, y)
+                );
             }
         }
 
-        // ピースの数だけマスが必要
         if (availableCells.Count <
             puzzlePieceTemplates.Count)
         {
             Debug.LogError(
-                "パズルピースを配置するマスが不足しています");
+                "パズルピースを配置するマスが不足しています"
+            );
             return;
         }
 
-        // マスの順番をシャッフル
         for (int i = 0; i < availableCells.Count; i++)
         {
             int randomIndex =
@@ -582,7 +1009,6 @@ public class MazeGenerator : MonoBehaviour
             availableCells[randomIndex] = temp;
         }
 
-        // 8個のピースを別々のマスに配置
         for (int i = 0; i < puzzlePieceTemplates.Count; i++)
         {
             Vector2Int cell = availableCells[i];
@@ -593,9 +1019,9 @@ public class MazeGenerator : MonoBehaviour
                 cell.y * cellScale
             );
 
-            GameObject original = puzzlePieceTemplates[i];
+            GameObject original =
+                puzzlePieceTemplates[i];
 
-            // 元のピースを複製
             GameObject piece = Instantiate(
                 original,
                 spawnPosition,
@@ -603,10 +1029,9 @@ public class MazeGenerator : MonoBehaviour
                 spawnParent
             );
 
-            piece.name = "PuzzlePiece_" + (i + 1);
+            piece.name =
+                "PuzzlePiece_" + (i + 1);
 
-            // 元のピースは非表示なので
-            // 複製したピースを有効化
             piece.SetActive(true);
 
             spawnedPuzzlePieces.Add(piece);
@@ -615,10 +1040,14 @@ public class MazeGenerator : MonoBehaviour
         Debug.Log(
             "パズルピースを" +
             spawnedPuzzlePieces.Count +
-            "個ランダム配置しました");
+            "個ランダム配置しました"
+        );
     }
 
-    // 以前生成したパズルピースを削除
+    // =====================================
+    // 古いパズルピースを削除
+    // =====================================
+
     private void ClearSpawnedPuzzlePieces()
     {
         foreach (GameObject piece in spawnedPuzzlePieces)
