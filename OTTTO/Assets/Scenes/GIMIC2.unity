@@ -28613,6 +28613,8 @@ MonoBehaviour:
   player: {fileID: 0}
   goal: {fileID: 2072166691}
   routeLine: {fileID: 1454104345}
+  targetSurface: {fileID: 0}
+  navMeshSearchDistance: 2
   displayTime: 5
   heightOffset: 0.15
   lineWidth: 0.025
@@ -53898,6 +53900,9 @@ MonoBehaviour:
   holeCount: 15
   hideTime: 3
   showTime: 3
+  navMeshSurface: {fileID: 0}
+  mazeRoot: {fileID: 0}
+  showDebugLog: 1
 --- !u!23 &376518503
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -107962,7 +107967,13 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage: 
+  m_WarningMessage: "\nBinding warning: Some generic clip(s) animate transforms that
+    are already bound by a Humanoid avatar. These transforms can only be changed
+    by Humanoid clips.\n\tTransform 'mixamorig:Hips'\n\tTransform 'mixamorig:LeftFoot'\n\tTransform
+    'mixamorig:Spine1'\n\tTransform 'mixamorig:RightArm'\n\tTransform 'mixamorig:LeftLeg'\n\tTransform
+    'mixamorig:LeftShoulder'\n\tTransform 'mixamorig:RightFoot'\n\tTransform 'mixamorig:Head'\n\tTransform
+    'mixamorig:LeftUpLeg'\n\tTransform 'mixamorig:LeftArm'\n\tand more ...\n\tFrom
+    animation clip 'Punching'"
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -107982,6 +107993,12 @@ MonoBehaviour:
   moveSpeed: 6
   holdingMoveSpeed: 3
   isMoveReversed: 0
+  deathStateName: Base Layer.Dying
+  extraWaitAfterDeathAnimation: 0
+  maxDeathAnimationWait: 15
+  mainCamera: {fileID: 0}
+  deathZoomOutFOV: 85
+  deathZoomDuration: 2.5
 --- !u!114 &756970720
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107997,6 +108014,7 @@ MonoBehaviour:
   grabDistance: 3
   playerCamera: {fileID: 2027973160}
   holdPoint: {fileID: 426649960}
+  releaseFallHeight: -4
 --- !u!54 &756970721
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -173315,23 +173333,29 @@ MonoBehaviour:
   root: {fileID: 1516784936}
   cellScale: 5
   player: {fileID: 756970725}
-  startPoint: {fileID: 0}
   playerHeight: 1
   goal: {fileID: 0}
   goalHeight: 0.5
-  goalWallSide: 0
   removeGoalWall: 1
   goalInset: 0.5
   rotateGoalTowardMaze: 1
   pressurePlate: {fileID: 0}
   keyBox: {fileID: 0}
   keyBoxStartPoint: {fileID: 0}
+  randomizeKeyBoxPosition: 1
+  keyBoxSpawnHeight: 1
+  excludeKeyBoxStartCell: 1
+  excludeKeyBoxGoalCell: 1
+  maxKeyBoxSpawnAttempts: 150
+  teleportFallenKeyBox: 1
+  keyBoxFallHeight: -5
+  keyBoxGroundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  floorMove: {fileID: 0}
   randomizePuzzlePieces: 0
   puzzlePieceSourceRoot: {fileID: 0}
   puzzlePiecesSpawnRoot: {fileID: 0}
-  puzzlePieceHeight: 1
-  excludeStartCell: 1
-  excludeGoalCell: 1
 --- !u!4 &1171880543
 Transform:
   m_ObjectHideFlags: 0
@@ -221903,7 +221927,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1530204710
 Transform:
   m_ObjectHideFlags: 0

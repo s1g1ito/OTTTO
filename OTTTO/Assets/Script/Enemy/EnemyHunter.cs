@@ -13,7 +13,7 @@ public class EnemyHunter : MonoBehaviour
 
     [Header("Player”­Œ©İ’è")]
     [Tooltip("EnemyHunter‚ğ’†S‚Æ‚µ‚½360‹‚Ì”­Œ©‹——£")]
-    public float viewDistance = 50f;
+    public float viewDistance = 10f;
 
     [Tooltip("Player‚ğŒŸ’m‚·‚é‚‚³")]
     public float rayHeight = 1f;
@@ -266,7 +266,8 @@ public class EnemyHunter : MonoBehaviour
 
     // ==================================================
     // Player‚ª”­Œ©”ÍˆÍ‚É“ü‚Á‚Ä‚¢‚é‚©
-    // 360‹E‰~Œ` + Wall‚É‚æ‚éÕ•Á
+    // 360‹E‰~Œ`”»’è
+    // ‚½‚¾‚µWallƒ^ƒO‚ªŠÔ‚É‚ ‚ê‚Î”­Œ©‚µ‚È‚¢
     // ==================================================
     bool CanSeePlayer()
     {
@@ -276,20 +277,21 @@ public class EnemyHunter : MonoBehaviour
         }
 
         // ==========================================
-        // ‹——£”»’è
+        // Hunter‚ÆPlayer‚Ì‹——£‚ğ‘ª‚é
         // ==========================================
 
-        Vector3 origin =
-            transform.position + Vector3.up * 1.0f;
+        Vector3 hunterPosition = transform.position;
+        Vector3 playerPosition = player.position;
 
-        Vector3 target =
-            player.position + Vector3.up * 1.0f;
-
-        Vector3 direction =
-            target - origin;
+        // ‚‚³‚Í–³‹‚µ‚Ä…•½‹——£‚¾‚¯‚Å”»’è
+        hunterPosition.y = 0f;
+        playerPosition.y = 0f;
 
         float distance =
-            direction.magnitude;
+            Vector3.Distance(
+                hunterPosition,
+                playerPosition
+            );
 
         Debug.Log(
             "yEnemyHunterz‹——£F" +
@@ -299,58 +301,58 @@ public class EnemyHunter : MonoBehaviour
             "m"
         );
 
-        // View Distance‚æ‚è‰“‚¢
+        // ==========================================
+        // View DistanceŠO‚È‚ç”­Œ©‚µ‚È‚¢
+        // ==========================================
+
         if (distance > viewDistance)
         {
             return false;
         }
 
-
-        // ==========================================
-        // ”­Œ©”ÍˆÍ“à
-        // ==========================================
-
         Debug.Log(
-            "yEnemyHunterz”­Œ©”ÍˆÍ“à‚ÉPlayer‚ª‚¢‚Ü‚·"
+            "yEnemyHunterz”­Œ©”ÍˆÍ“à‚Å‚·I"
         );
 
-
         // ==========================================
-        // Player•ûŒü‚ÖRay‚ğ”ò‚Î‚·
+        // Hunter ¨ Player‚Ö‚ÌRay‚ğ”ò‚Î‚·
         // ==========================================
 
-        Vector3 rayDirection =
-            direction.normalized;
+        Vector3 origin =
+            transform.position +
+            Vector3.up * rayHeight;
 
-        Debug.DrawRay(
-            origin,
-            rayDirection * distance,
-            Color.yellow
-        );
+        Vector3 target =
+            player.position +
+            Vector3.up * rayHeight;
 
+        Vector3 direction =
+            target - origin;
 
-        // ==========================================
-        // RaycastAll
-        // ==========================================
+        float rayDistance =
+            direction.magnitude;
+
+        if (rayDistance <= 0f)
+        {
+            return false;
+        }
 
         RaycastHit[] hits =
             Physics.RaycastAll(
                 origin,
-                rayDirection,
-                distance
+                direction.normalized,
+                rayDistance
             );
 
-
-        // ‹——£‚ª‹ß‚¢‡‚É•À‚×‚é
+        // ‹ß‚¢Collider‚©‚ç‡”Ô‚ÉŠm”F
         System.Array.Sort(
             hits,
             (a, b) =>
                 a.distance.CompareTo(b.distance)
         );
 
-
         // ==========================================
-        // Ray‚É“–‚½‚Á‚½Collider‚ğŠm”F
+        // Ray‚É“–‚½‚Á‚½‚à‚Ì‚ğŠm”F
         // ==========================================
 
         foreach (RaycastHit hit in hits)
@@ -359,51 +361,89 @@ public class EnemyHunter : MonoBehaviour
                 hit.collider.gameObject;
 
             Debug.Log(
-                "yEnemyHunterzRaycast ¨ " +
+                "yEnemyHunterzRay‚ª“–‚½‚Á‚½F" +
                 hitObject.name +
-                " / Tag = " +
+                " / TagF" +
                 hitObject.tag
             );
 
+            // ------------------------------------------
+            // Wall‚È‚ç”­Œ©¸”s
+            // ------------------------------------------
 
-            // ======================================
-            // Wall‚É“–‚½‚Á‚½
-            // ======================================
-
-            if (hitObject.CompareTag("Wall"))
+            if (IsWallObject(hitObject))
             {
                 Debug.Log(
-                    "yEnemyHunterzWall‚É‹ŠE‚ğÕ‚ç‚ê‚Ü‚µ‚½"
+                    "yEnemyHunterzWall‰z‚µ‚È‚Ì‚ÅPlayer‚ğ”­Œ©‚Å‚«‚Ü‚¹‚ñ"
                 );
 
                 return false;
             }
+        }
+
+        // ==========================================
+        // Wall‚ª‚È‚©‚Á‚½‚Ì‚Å”­Œ©
+        // ==========================================
+
+        Debug.Log(
+            "yEnemyHunterzPlayer‚ğ”­Œ©‚µ‚Ü‚µ‚½I"
+        );
+
+        return true;
+    }
 
 
-            // ======================================
-            // Player‚É“–‚½‚Á‚½
-            // ======================================
+    // ==================================================
+    // Wall”»’è
+    // ©•ª©g‚Ü‚½‚Íe‚ÉWallƒ^ƒO‚ª‚ ‚ê‚ÎWall
+    // ==================================================
 
-            if (hitObject.CompareTag("Player"))
+    bool IsWallObject(GameObject obj)
+    {
+        Debug.Log(
+            "yEnemyHunterzWall”»’èŠJnF" +
+            obj.name +
+            " / TagF" +
+            obj.tag
+        );
+
+        // ©•ª©g
+        if (obj.CompareTag("Wall"))
+        {
+            Debug.Log(
+                "yEnemyHunterz‚±‚ÌCollider©g‚ªWall‚Å‚·"
+            );
+
+            return true;
+        }
+
+        // e‚ğŠm”F
+        Transform parent = obj.transform.parent;
+
+        while (parent != null)
+        {
+            Debug.Log(
+                "yEnemyHunterze‚ğŠm”FF" +
+                parent.name +
+                " / TagF" +
+                parent.tag
+            );
+
+            if (parent.CompareTag("Wall"))
             {
                 Debug.Log(
-                    "yEnemyHunterzPlayer‚ğ”­Œ©‚µ‚Ü‚µ‚½I"
+                    "yEnemyHunterze‚ÉWallƒ^ƒO‚ğ”­Œ©‚µ‚Ü‚µ‚½I"
                 );
 
                 return true;
             }
 
-
-            // ======================================
-            // Ground‚Í–³‹
-            // ======================================
-
-            if (hitObject.CompareTag("Ground"))
-            {
-                continue;
-            }
+            parent = parent.parent;
         }
 
+        Debug.Log(
+            "yEnemyHunterzWallƒ^ƒO‚ÍŒ©‚Â‚©‚è‚Ü‚¹‚ñ‚Å‚µ‚½"
+        );
 
         return false;
     }
