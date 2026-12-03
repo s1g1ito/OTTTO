@@ -104,6 +104,11 @@ public class MazeGenerator : MonoBehaviour
     private List<GameObject> spawnedPuzzlePieces =
         new List<GameObject>();
 
+    [Header("ˆÃØ”Ô†•\¦")]
+    [SerializeField] private Transform codeManager;
+    [SerializeField] private float codeWallHeight = 1.5f;
+    [SerializeField] private float codeWallOffset = 0.05f;
+
     private enum GoalWallSide
     {
         Top,
@@ -345,6 +350,8 @@ public class MazeGenerator : MonoBehaviour
         }
 
         Physics.SyncTransforms();
+
+        PlaceCodeOnWall();
 
         Debug.Log(
             "–À˜H‚ÆƒMƒ~ƒbƒN‚ğ¶¬‚µ‚Ü‚µ‚½"
@@ -1110,5 +1117,150 @@ public class MazeGenerator : MonoBehaviour
         }
 
         spawnedPuzzlePieces.Clear();
+    }
+
+    private void PlaceCodeOnWall()
+    {
+        if (codeManager == null)
+        {
+            Debug.LogWarning(
+                "yMazeGeneratorzCodeManager‚ªİ’è‚³‚ê‚Ä‚¢‚Ü‚¹‚ñ"
+            );
+            return;
+        }
+
+        // -------------------------------------
+        // ÀÛ‚É‘¶İ‚·‚é“à•”‚Ì•Ç‚ğŒó•â‚É‚·‚é
+        // -------------------------------------
+        List<(Vector3 position, Vector3 wallDirection)> wallCandidates =
+            new List<(Vector3, Vector3)>();
+
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                Vector3 cellCenter = new Vector3(
+                    x * cellScale,
+                    0f,
+                    y * cellScale
+                );
+
+                // ---------------------------------
+                // ‰E‘¤‚Ì•Ç
+                // ---------------------------------
+                if (x < width - 1 &&
+                    maze[x, y].HasWall(MazeCellModel.Wall.Right))
+                {
+                    Vector3 candidatePosition =
+                        cellCenter +
+                        Vector3.right * (cellScale / 2f);
+
+                    wallCandidates.Add(
+                        (
+                            candidatePosition,
+                            Vector3.right
+                        )
+                    );
+                }
+
+                // ---------------------------------
+                // ã‘¤‚Ì•Ç
+                // ---------------------------------
+                if (y < height - 1 &&
+                    maze[x, y].HasWall(MazeCellModel.Wall.Top))
+                {
+                    Vector3 candidatePosition =
+                        cellCenter +
+                        Vector3.forward * (cellScale / 2f);
+
+                    wallCandidates.Add(
+                        (
+                            candidatePosition,
+                            Vector3.forward
+                        )
+                    );
+                }
+            }
+        }
+
+        // -------------------------------------
+        // •Ç‚ªŒ©‚Â‚©‚ç‚È‚©‚Á‚½ê‡
+        // -------------------------------------
+        if (wallCandidates.Count == 0)
+        {
+            Debug.LogWarning(
+                "yMazeGeneratorz”z’u‚Å‚«‚é•Ç‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ‚Å‚µ‚½"
+            );
+            return;
+        }
+
+        // -------------------------------------
+        // ƒ‰ƒ“ƒ_ƒ€‚É•Ç‚ğ1‚Â‘I‚Ô
+        // -------------------------------------
+        int randomIndex = random.Next(
+            0,
+            wallCandidates.Count
+        );
+
+        Vector3 wallPosition =
+            wallCandidates[randomIndex].position;
+
+        Vector3 wallDirection =
+            wallCandidates[randomIndex].wallDirection;
+
+        // -------------------------------------
+        // •Ç‚©‚ç–À˜H“à•”‘¤‚Ö­‚µ‚¾‚¯o‚·
+        // -------------------------------------
+        wallPosition -=
+            wallDirection * (codeWallOffset + -0.6f);
+
+        // ”š‚Ì‚‚³
+        wallPosition.y = codeWallHeight;
+
+        // -------------------------------------
+        // CodeManager‚ğ”z’u
+        // -------------------------------------
+        codeManager.position = wallPosition;
+
+        // •Ç‚Ì“à‘¤‚ğŒ©‚é
+        codeManager.rotation =
+            Quaternion.LookRotation(
+                -wallDirection,
+                Vector3.up
+            );
+
+        // -------------------------------------
+        // CodeFile‚Ì’†‚É‚ ‚éCode‚ğæ“¾
+        // CodeManager‚Æ“¯‚¶ŠK‘w
+        // -------------------------------------
+        Transform codeText =
+            codeManager.parent.Find("Code");
+
+        if (codeText != null)
+        {
+            codeText.position = wallPosition;
+
+            codeText.rotation =
+                Quaternion.LookRotation(
+                    -wallDirection,
+                    Vector3.up
+                );
+
+            Debug.Log(
+                "yMazeGeneratorzCode‚ğ•Ç–Ê‘¤‚É”z’u‚µ‚Ü‚µ‚½F" +
+                codeText.position
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "yMazeGeneratorzCode‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ"
+            );
+        }
+
+        Debug.Log(
+            "yMazeGeneratorzˆÃØ”Ô†‚Ì•Ç‚ğƒ‰ƒ“ƒ_ƒ€‘I‘ğF" +
+            wallPosition
+        );
     }
 }

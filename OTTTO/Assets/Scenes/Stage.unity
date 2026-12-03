@@ -16881,7 +16881,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_TagString
@@ -20198,7 +20198,7 @@ GameObject:
   m_Component:
   - component: {fileID: 633780791}
   m_Layer: 0
-  m_Name: Code
+  m_Name: CodeFile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -32933,7 +32933,7 @@ MonoBehaviour:
   mazeCellPrefab: {fileID: 5640764479148408230, guid: 1914a734b0395ed4983338cb1e930279, type: 3}
   root: {fileID: 2110298359}
   cellScale: 5
-  player: {fileID: 0}
+  player: {fileID: 2083972442}
   playerHeight: 1
   goal: {fileID: 633780791}
   goalHeight: 0.5
@@ -32957,6 +32957,9 @@ MonoBehaviour:
   randomizePuzzlePieces: 0
   puzzlePieceSourceRoot: {fileID: 0}
   puzzlePiecesSpawnRoot: {fileID: 0}
+  codeManager: {fileID: 1045334913}
+  codeWallHeight: 1.5
+  codeWallOffset: 0.05
 --- !u!4 &1007839576
 Transform:
   m_ObjectHideFlags: 0
@@ -34477,8 +34480,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efa5b3276f51d0a48b38602efdab0082, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeWatchTrigger
-  player: {fileID: 0}
-  playerCamera: {fileID: 0}
+  player: {fileID: 2083972442}
+  playerCamera: {fileID: 1768894002}
   watchDistance: 2
   requiredWatchTime: 1.5
   hunter: {fileID: 1199447203}
@@ -34513,7 +34516,7 @@ Transform:
   m_GameObject: {fileID: 1045334910}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 58.40085, y: 0, z: -24.29799}
+  m_LocalPosition: {x: 28.5, y: 0, z: -5.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -39028,7 +39031,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 55.3
+      value: 44.72
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_LocalPosition.y
@@ -39036,7 +39039,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 49.48
+      value: 89.49
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_LocalRotation.w
@@ -39072,7 +39075,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 781ac8c5fb1bf8641b83a53be779c740, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -39118,8 +39121,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.9
-  m_Height: 4
+  m_Radius: 0.5
+  m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 2, z: 0}
 --- !u!54 &1199447195
@@ -46244,7 +46247,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1425228779}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -22.42799}
+  m_LocalPosition: {x: 0, y: 0, z: -26.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -46252,7 +46255,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 58.44085, y: 1.9100001}
+  m_AnchoredPosition: {x: 12.4, y: 2.255}
   m_SizeDelta: {x: 4.1616, y: 4.0186}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1427278447
@@ -71066,10 +71069,10 @@ SceneRoots:
   - {fileID: 1697161782}
   - {fileID: 486999723}
   - {fileID: 1199447189}
+  - {fileID: 530319773}
   - {fileID: 54721599}
   - {fileID: 1007839576}
   - {fileID: 2110298359}
   - {fileID: 1716953251}
   - {fileID: 633780791}
   - {fileID: 2083972442}
-  - {fileID: 530319773}
