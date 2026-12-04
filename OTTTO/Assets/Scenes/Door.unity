@@ -3585,11 +3585,12 @@ MonoBehaviour:
   extraWaitAfterDeathAnimation: 0
   maxDeathAnimationWait: 15
   mainCamera: {fileID: 117646381}
-  deathCameraOffset: {x: 0, y: 2.5, z: -3}
+  deathCameraOffset: {x: 1.5, y: 2.5, z: -3}
   deathCameraMoveDuration: 1.5
-  deathCameraLookHeight: 1.5
-  deathZoomOutFOV: 0
-  deathZoomDuration: 2.5
+  deathCameraLookHeight: 0.5
+  cameraControlScript: {fileID: 1204271875}
+  deathZoomOutFOV: 85
+  deathZoomDuration: 5
 --- !u!114 &1204271875
 MonoBehaviour:
   m_ObjectHideFlags: 0

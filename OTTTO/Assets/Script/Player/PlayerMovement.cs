@@ -34,9 +34,20 @@ public class PlayerMovement : MonoBehaviour
     [Header("死亡時カメラ")]
     public Camera mainCamera;
 
-    public Vector3 deathCameraOffset = new Vector3(0f, 2.5f, -3f);
+    // 斜め後ろ・上方向への移動量
+    public Vector3 deathCameraOffset = new Vector3(1.5f, 2.5f, -3f);
+
+    // カメラ移動時間
     public float deathCameraMoveDuration = 1.5f;
-    public float deathCameraLookHeight = 1.5f;
+
+    // プレイヤーのどの高さを見るか
+    public float deathCameraLookHeight = 0.5f;
+
+    [Header("カメラ操作の停止")]
+    [Tooltip("マウスなどでカメラを動かすスクリプトを設定")]
+    public Behaviour cameraControlScript;
+
+    private bool originalCameraControlEnabled;
 
     [Header("死亡時ズームアウト")]
     public float deathZoomOutFOV = 85f;
@@ -90,10 +101,28 @@ public class PlayerMovement : MonoBehaviour
 
         SaveCameraPosition();
 
+        // カメラ操作スクリプトの初期状態を保存
+        if (cameraControlScript != null)
+        {
+            originalCameraControlEnabled =
+                cameraControlScript.enabled;
+        }
+
         ResetAnimation();
 
         isDead = false;
         isMoveReversed = false;
+
+        if (mainCamera != null)
+        {
+            cameraControlScript = mainCamera.GetComponent<MouseLook>();
+        }
+
+        // 元の有効状態を保存
+        if (cameraControlScript != null)
+        {
+            originalCameraControlEnabled = cameraControlScript.enabled;
+        }
     }
 
     // =========================
@@ -112,7 +141,6 @@ public class PlayerMovement : MonoBehaviour
 
         if (cameraIsChild)
         {
-            // Playerの子カメラならローカル座標で保存
             originalCameraPosition =
                 mainCamera.transform.localPosition;
 
@@ -121,7 +149,6 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            // 独立したカメラならワールド座標で保存
             originalCameraPosition =
                 mainCamera.transform.position;
 
@@ -275,6 +302,12 @@ public class PlayerMovement : MonoBehaviour
 
         Debug.Log("プレイヤー死亡！");
 
+        // カメラ操作を停止
+        if (cameraControlScript != null)
+        {
+            cameraControlScript.enabled = false;
+        }
+
         if (rb != null)
         {
             rb.linearVelocity = Vector3.zero;
@@ -348,16 +381,19 @@ public class PlayerMovement : MonoBehaviour
         Quaternion startRotation =
             mainCamera.transform.rotation;
 
+        // プレイヤーの斜め後ろへ移動
         Vector3 targetPosition =
             transform.position +
             transform.forward * deathCameraOffset.z +
             transform.right * deathCameraOffset.x +
             Vector3.up * deathCameraOffset.y;
 
+        // プレイヤーの低い位置を見る
         Vector3 targetLookPosition =
             transform.position +
             Vector3.up * deathCameraLookHeight;
 
+        // 下向きのカメラ角度を計算
         Quaternion targetRotation =
             Quaternion.LookRotation(
                 targetLookPosition - targetPosition
@@ -369,6 +405,7 @@ public class PlayerMovement : MonoBehaviour
         {
             mainCamera.transform.position = targetPosition;
             mainCamera.transform.rotation = targetRotation;
+
             cameraMoveCoroutine = null;
             yield break;
         }
@@ -579,28 +616,33 @@ public class PlayerMovement : MonoBehaviour
             cameraMoveCoroutine = null;
         }
 
-        if (mainCamera == null)
-            return;
-
-        mainCamera.fieldOfView = originalFOV;
-
-        if (cameraIsChild)
+        if (mainCamera != null)
         {
-            // Playerの子カメラ
-            mainCamera.transform.localPosition =
-                originalCameraPosition;
+            mainCamera.fieldOfView = originalFOV;
 
-            mainCamera.transform.localRotation =
-                originalCameraRotation;
+            if (cameraIsChild)
+            {
+                mainCamera.transform.localPosition =
+                    originalCameraPosition;
+
+                mainCamera.transform.localRotation =
+                    originalCameraRotation;
+            }
+            else
+            {
+                mainCamera.transform.position =
+                    originalCameraPosition;
+
+                mainCamera.transform.rotation =
+                    originalCameraRotation;
+            }
         }
-        else
-        {
-            // 独立したカメラ
-            mainCamera.transform.position =
-                originalCameraPosition;
 
-            mainCamera.transform.rotation =
-                originalCameraRotation;
+        // カメラ操作を元の状態に戻す
+        if (cameraControlScript != null)
+        {
+            cameraControlScript.enabled =
+                originalCameraControlEnabled;
         }
     }
 
