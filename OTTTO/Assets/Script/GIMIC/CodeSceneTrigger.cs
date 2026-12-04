@@ -19,6 +19,29 @@ public class CodeSceneTrigger : MonoBehaviour
 
     private bool isTransitioning = false;
 
+    // ゲーム起動前の位置・向きを保存
+    private Vector3 fixedPosition;
+    private Quaternion fixedRotation;
+
+    private void Awake()
+    {
+        // ゲーム起動時の位置を保存
+        fixedPosition = transform.position;
+        fixedRotation = transform.rotation;
+
+        Debug.Log(
+            "【CodeSceneTrigger】固定位置を保存：" +
+            fixedPosition
+        );
+    }
+
+    private void LateUpdate()
+    {
+        // 起動時の位置・向きを維持
+        transform.position = fixedPosition;
+        transform.rotation = fixedRotation;
+    }
+
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSettings()
@@ -43,7 +66,8 @@ public class CodeSceneTrigger : MonoBehaviour
         if (!Application.CanStreamedLevelBeLoaded(codeSceneName))
         {
             Debug.LogError(
-                codeSceneName + "がBuild Profilesにありません");
+                codeSceneName + "がBuild Profilesにありません"
+            );
             return;
         }
 
@@ -53,7 +77,8 @@ public class CodeSceneTrigger : MonoBehaviour
             if (returnPosition == null)
             {
                 Debug.LogError(
-                    "ReturnPositionが未設定です");
+                    "ReturnPositionが未設定です"
+                );
                 return;
             }
 
