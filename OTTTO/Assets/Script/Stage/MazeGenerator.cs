@@ -109,6 +109,13 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField] private float codeWallHeight = 1.5f;
     [SerializeField] private float codeWallOffset = 0.05f;
 
+    [Header("ボールギミック")]
+    [SerializeField] private bool randomizeBallGimmicks = true;
+    [SerializeField] private GameObject ballPrefab;
+    [Min(0)][SerializeField] private int ballSpawnCount = 1;
+    [Min(0.1f)][SerializeField] private float ballSpawnHeight = 5f;
+    [Min(0.1f)][SerializeField] private float ballTriggerHeight = 3f;
+
     private enum GoalWallSide
     {
         Top,
@@ -139,7 +146,6 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // Start
     // =====================================
-
     private void Start()
     {
         GenerateMaze();
@@ -248,7 +254,6 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // 迷路生成
     // =====================================
-
     public void GenerateMaze()
     {
         if (width <= 0 ||
@@ -352,6 +357,8 @@ public class MazeGenerator : MonoBehaviour
         Physics.SyncTransforms();
 
         PlaceCodeOnWall();
+        Physics.SyncTransforms();
+        SpawnBallGimmicks();
 
         Debug.Log(
             "迷路とギミックを生成しました"
@@ -455,7 +462,6 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // 内部の壁を追加撤去してループを作る
     // =====================================
-
     private void RemoveExtraWalls()
     {
         float rate = Mathf.Clamp01(extraWallRemovalRate);
@@ -514,7 +520,6 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // プレイヤーとゴール配置
     // =====================================
-
     private void SetStartAndGoal()
     {
         Vector3 startPosition = new Vector3(
@@ -571,7 +576,6 @@ public class MazeGenerator : MonoBehaviour
             player.position = position;
         }
     }
-
     private void SetGoalPosition()
     {
         if (goal == null)
@@ -629,7 +633,6 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // 感圧板・箱の初期化
     // =====================================
-
     private void ResetGimmick()
     {
         if (keyBox != null)
@@ -1118,7 +1121,6 @@ public class MazeGenerator : MonoBehaviour
 
         spawnedPuzzlePieces.Clear();
     }
-
     private void PlaceCodeOnWall()
     {
         if (codeManager == null)
@@ -1262,5 +1264,306 @@ public class MazeGenerator : MonoBehaviour
             "【MazeGenerator】暗証番号の壁をランダム選択：" +
             wallPosition
         );
+    }
+
+    // =====================================
+    // 4マス以上の直線通路を検出
+    // =====================================
+
+    private List<List<Vector2Int>> FindStraightPaths()
+    {
+        List<List<Vector2Int>> paths =
+            new List<List<Vector2Int>>();
+
+        Vector2Int[] directions =
+        {
+        Vector2Int.right,
+        Vector2Int.up
+    };
+
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                foreach (Vector2Int direction in directions)
+                {
+                    Vector2Int start = new Vector2Int(x, y);
+
+                    // スタート・ゴールを除外
+                    if (!IsBallPathCell(start))
+                        continue;
+
+                    // 同じ直線通路の重複検出を防止
+                    if (CanConnectBallPath(start, -direction) &&
+                        HasBallPathSideWalls(start, direction))
+                    {
+                        continue;
+                    }
+
+                    List<Vector2Int> path =
+                        new List<Vector2Int>();
+
+                    Vector2Int current = start;
+
+                    path.Add(current);
+
+                    while (CanConnectBallPath(current, direction))
+                    {
+                        // 途中に分岐があれば終了
+                        if (path.Count > 1 &&
+                            !HasBallPathSideWalls(current, direction))
+                        {
+                            break;
+                        }
+
+                        current += direction;
+
+                        path.Add(current);
+                    }
+
+                    // 4マス以上なら候補に登録
+                    if (path.Count >= 4)
+                    {
+                        paths.Add(path);
+                    }
+                }
+            }
+        }
+
+        return paths;
+    }
+
+    // =====================================
+    // 配置可能なマスか確認
+    // =====================================
+    private bool IsBallPathCell(Vector2Int cell)
+    {
+        if (cell.x < 0 || cell.x >= width ||
+            cell.y < 0 || cell.y >= height)
+        {
+            return false;
+        }
+
+        // スタートを除外
+        if (cell.x == 0 && cell.y == 0)
+            return false;
+
+        // ゴールを除外
+        if (cell.x == width - 1 &&
+            cell.y == height - 1)
+            return false;
+
+        return true;
+    }
+
+    // =====================================
+    // 隣のマスとつながっているか確認
+    // =====================================
+
+    private bool CanConnectBallPath(
+        Vector2Int cell,
+        Vector2Int direction)
+    {
+        Vector2Int next = cell + direction;
+
+        if (!IsBallPathCell(cell) ||
+            !IsBallPathCell(next))
+        {
+            return false;
+        }
+
+        MazeCellModel currentCell = maze[cell.x, cell.y];
+        MazeCellModel nextCell = maze[next.x, next.y];
+
+        if (direction == Vector2Int.right)
+        {
+            return
+                !currentCell.HasWall(MazeCellModel.Wall.Right) &&
+                !nextCell.HasWall(MazeCellModel.Wall.Left);
+        }
+
+        if (direction == Vector2Int.left)
+        {
+            return
+                !currentCell.HasWall(MazeCellModel.Wall.Left) &&
+                !nextCell.HasWall(MazeCellModel.Wall.Right);
+        }
+
+        if (direction == Vector2Int.up)
+        {
+            return
+                !currentCell.HasWall(MazeCellModel.Wall.Top) &&
+                !nextCell.HasWall(MazeCellModel.Wall.Bottom);
+        }
+
+        if (direction == Vector2Int.down)
+        {
+            return
+                !currentCell.HasWall(MazeCellModel.Wall.Bottom) &&
+                !nextCell.HasWall(MazeCellModel.Wall.Top);
+        }
+
+        return false;
+    }
+
+    // =====================================
+    // 通路の左右に壁があるか確認
+    // =====================================
+    private bool HasBallPathSideWalls(
+        Vector2Int cell,
+        Vector2Int direction)
+    {
+        MazeCellModel model = maze[cell.x, cell.y];
+
+        // 横方向の通路
+        if (direction.x != 0)
+        {
+            return
+                model.HasWall(MazeCellModel.Wall.Top) &&
+                model.HasWall(MazeCellModel.Wall.Bottom);
+        }
+
+        // 縦方向の通路
+        return
+            model.HasWall(MazeCellModel.Wall.Left) &&
+            model.HasWall(MazeCellModel.Wall.Right);
+    }
+
+    // =====================================
+    // 直線通路の検出テスト
+    // =====================================
+
+    private void DebugStraightPaths()
+    {
+        List<List<Vector2Int>> paths =
+            FindStraightPaths();
+
+        Debug.Log(
+            "4マス以上の直線通路：" +
+            paths.Count + "箇所"
+        );
+
+        foreach (List<Vector2Int> path in paths)
+        {
+            Debug.Log(
+                "開始：" + path[0] +
+                " 終了：" + path[path.Count - 1] +
+                " 長さ：" + path.Count + "マス"
+            );
+
+            // Sceneビューに検出した通路を表示
+            for (int i = 0; i < path.Count - 1; i++)
+            {
+                Vector3 from = new Vector3(
+                    path[i].x * cellScale,
+                    1f,
+                    path[i].y * cellScale
+                );
+
+                Vector3 to = new Vector3(
+                    path[i + 1].x * cellScale,
+                    1f,
+                    path[i + 1].y * cellScale
+                );
+
+                Debug.DrawLine(
+                    from,
+                    to,
+                    Color.red,
+                    120f
+                );
+            }
+        }
+    }
+    // ボールと起動トリガーを迷路の子として生成
+    private void SpawnBallGimmicks()
+    {
+        if (!randomizeBallGimmicks || ballSpawnCount <= 0) return;
+        if (ballPrefab == null || player == null)
+        {
+            Debug.LogWarning("Ball Prefab または Player が未設定です");
+            return;
+        }
+        if (ballPrefab.GetComponent<BallChase>() == null ||
+            ballPrefab.GetComponent<Rigidbody>() == null)
+        {
+            Debug.LogError("PrefabのルートにBallChaseとRigidbodyが必要です");
+            return;
+        }
+
+        var paths = FindStraightPaths();
+        var used = new HashSet<Vector2Int>();
+        int count = 0;
+        while (paths.Count > 0 && count < ballSpawnCount)
+        {
+            int index = random.Next(paths.Count);
+            var path = paths[index];
+            paths.RemoveAt(index);
+            bool valid = true;
+            float floorY = 0f;
+            for (int i = 0; i < path.Count; i++)
+            {
+                Vector2Int cell = path[i];
+                Vector3 center = new Vector3(cell.x * cellScale, 0, cell.y * cellScale);
+                if (used.Contains(cell) || BallCellOccupied(cell) ||
+                    !TryGetValidFloorHeight(center, out float y))
+                {
+                    valid = false;
+                    break;
+                }
+                if (i == 0) floorY = y;
+                else if (Mathf.Abs(y - floorY) > 0.15f)
+                {
+                    valid = false;
+                    break;
+                }
+            }
+            if (!valid) continue;
+            if (random.Next(2) == 0) path.Reverse();
+            Vector2Int start = path[0];
+            Vector2Int end = path[path.Count - 1];
+            Vector3 direction = new Vector3(end.x - start.x, 0, end.y - start.y).normalized;
+            Vector3 position = new Vector3(start.x * cellScale, floorY, start.y * cellScale);
+            GameObject ball = Instantiate(ballPrefab, position + Vector3.up * ballSpawnHeight,
+                Quaternion.LookRotation(direction), root);
+            BallChase chase = ball.GetComponent<BallChase>();
+            chase.Configure(player, direction, floorY, (path.Count - 1) * cellScale);
+            ball.SetActive(true);
+            ball.name = "BallGimmick_" + (count + 1);
+
+            // 2マス目に入ると起動。反対方向からの進入にも対応。
+            Vector2Int triggerCell = path[1];
+            GameObject trigger = new GameObject("BallTrigger_" + (count + 1));
+            trigger.transform.SetParent(root, true);
+            trigger.transform.position = new Vector3(triggerCell.x * cellScale,
+                floorY + ballTriggerHeight * 0.5f, triggerCell.y * cellScale);
+            trigger.transform.rotation = Quaternion.identity;
+            trigger.transform.localScale = Vector3.one;
+            BoxCollider box = trigger.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            Vector3 scale = trigger.transform.lossyScale;
+            box.size = new Vector3(cellScale * 0.9f / Mathf.Abs(scale.x),
+                ballTriggerHeight / Mathf.Abs(scale.y), cellScale * 0.9f / Mathf.Abs(scale.z));
+            trigger.AddComponent<BallGimmickTrigger>().Initialize(chase, player);
+            foreach (var cell in path) used.Add(cell);
+            count++;
+            Debug.Log($"ボール配置: {start} → {end} ({path.Count}マス)");
+        }
+        Debug.Log($"ボール生成数: {count}/{ballSpawnCount}");
+    }
+
+    private bool BallCellOccupied(Vector2Int cell)
+    {
+        if (keyBox != null && BallSameCell(keyBox.transform, cell)) return true;
+        if (pressurePlate != null && BallSameCell(pressurePlate.transform, cell)) return true;
+        foreach (GameObject piece in spawnedPuzzlePieces)
+            if (piece != null && BallSameCell(piece.transform, cell)) return true;
+        return false;
+    }
+
+    private bool BallSameCell(Transform target, Vector2Int cell)
+    {
+        return Mathf.RoundToInt(target.position.x / cellScale) == cell.x &&
+               Mathf.RoundToInt(target.position.z / cellScale) == cell.y;
     }
 }

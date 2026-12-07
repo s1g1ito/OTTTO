@@ -5970,6 +5970,14 @@ MonoBehaviour:
   randomizePuzzlePieces: 0
   puzzlePieceSourceRoot: {fileID: 0}
   puzzlePiecesSpawnRoot: {fileID: 0}
+  codeManager: {fileID: 0}
+  codeWallHeight: 1.5
+  codeWallOffset: 0.05
+  randomizeBallGimmicks: 1
+  ballPrefab: {fileID: 1403901257}
+  ballSpawnCount: 1
+  ballSpawnHeight: 5
+  ballTriggerHeight: 3
 --- !u!4 &213604105
 Transform:
   m_ObjectHideFlags: 0
@@ -32483,7 +32491,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1147764921
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35987,12 +35995,12 @@ GameObject:
   m_Component:
   - component: {fileID: 1254655694}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: Spider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1254655694
 Transform:
   m_ObjectHideFlags: 0
@@ -39423,7 +39431,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 435293934f25b5d4f8bb4cda518e728d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  player: {fileID: 0}
+  player: {fileID: 1760802404}
   minimapCamera: {fileID: 555127899}
   fogOverlay: {fileID: 227969444}
   textureSize: 500
@@ -39851,6 +39859,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1275418819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1403901257 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2125580348549365555, guid: c3202e7ddc04f6446baebb27adbbf642, type: 3}
+  m_PrefabInstance: {fileID: 4021471713420113380}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1403905056
 GameObject:
   m_ObjectHideFlags: 0
@@ -48086,7 +48099,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1666730859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49387,13 +49400,7 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage: "\nBinding warning: Some generic clip(s) animate transforms that
-    are already bound by a Humanoid avatar. These transforms can only be changed
-    by Humanoid clips.\n\tTransform 'mixamorig:Hips'\n\tTransform 'mixamorig:LeftFoot'\n\tTransform
-    'mixamorig:Spine1'\n\tTransform 'mixamorig:RightArm'\n\tTransform 'mixamorig:LeftLeg'\n\tTransform
-    'mixamorig:LeftShoulder'\n\tTransform 'mixamorig:RightFoot'\n\tTransform 'mixamorig:Head'\n\tTransform
-    'mixamorig:LeftUpLeg'\n\tTransform 'mixamorig:LeftArm'\n\tand more ...\n\tFrom
-    animation clip 'Punching'"
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -49417,6 +49424,10 @@ MonoBehaviour:
   extraWaitAfterDeathAnimation: 0
   maxDeathAnimationWait: 15
   mainCamera: {fileID: 361236695}
+  deathCameraOffset: {x: 1.5, y: 2.5, z: -3}
+  deathCameraMoveDuration: 1.5
+  deathCameraLookHeight: 0.5
+  cameraControlScript: {fileID: 0}
   deathZoomOutFOV: 85
   deathZoomDuration: 2.5
 --- !u!114 &1760802399
@@ -49731,7 +49742,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1765636562
 MonoBehaviour:
   m_ObjectHideFlags: 0
