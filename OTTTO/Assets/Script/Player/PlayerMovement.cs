@@ -18,6 +18,10 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
     private PlayerRespawn playerRespawn;
 
+    [Header("パズルピース管理")]
+    [SerializeField]
+    private ItemManager itemManager;
+
     private bool isDead = false;
     public bool IsDead => isDead;
 
@@ -299,6 +303,12 @@ public class PlayerMovement : MonoBehaviour
         isDead = true;
         isMoveReversed = false;
         reverseMoveUntil = 0f;
+
+        // パズルピースの所持数を初期化
+        if (itemManager != null)
+        {
+            itemManager.ResetItems();
+        }
 
         Debug.Log("プレイヤー死亡！");
 
