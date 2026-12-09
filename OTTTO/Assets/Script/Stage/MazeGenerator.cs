@@ -114,7 +114,6 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField] private GameObject ballPrefab;
     [Min(0)][SerializeField] private int ballSpawnCount = 1;
     [Min(0.1f)][SerializeField] private float ballSpawnHeight = 5f;
-    [Min(0.1f)][SerializeField] private float ballTriggerHeight = 3f;
 
     private enum GoalWallSide
     {
@@ -1267,7 +1266,7 @@ public class MazeGenerator : MonoBehaviour
     }
 
     // =====================================
-    // 4マス以上の直線通路を検出
+    // 5マス以上の直線通路を検出
     // =====================================
 
     private List<List<Vector2Int>> FindStraightPaths()
@@ -1321,8 +1320,8 @@ public class MazeGenerator : MonoBehaviour
                         path.Add(current);
                     }
 
-                    // 4マス以上なら候補に登録
-                    if (path.Count >= 4)
+                    // 5マス以上なら候補に登録
+                    if (path.Count >= 5)
                     {
                         paths.Add(path);
                     }
@@ -1439,7 +1438,7 @@ public class MazeGenerator : MonoBehaviour
             FindStraightPaths();
 
         Debug.Log(
-            "4マス以上の直線通路：" +
+            "5マス以上の直線通路：" +
             paths.Count + "箇所"
         );
 
@@ -1475,7 +1474,7 @@ public class MazeGenerator : MonoBehaviour
             }
         }
     }
-    // ボールと起動トリガーを迷路の子として生成
+    // ボールを迷路の子として生成
     private void SpawnBallGimmicks()
     {
         if (!randomizeBallGimmicks || ballSpawnCount <= 0) return;
@@ -1491,6 +1490,12 @@ public class MazeGenerator : MonoBehaviour
             return;
         }
 
+        BallChase settings = ballPrefab.GetComponent<BallChase>();
+        if (settings.activateCells < 1 || settings.destroyCells <= settings.activateCells)
+        {
+            Debug.LogError("ボールの起動・消滅マス設定が不正です");
+            return;
+        }
         var paths = FindStraightPaths();
         var used = new HashSet<Vector2Int>();
         int count = 0;
@@ -1499,6 +1504,7 @@ public class MazeGenerator : MonoBehaviour
             int index = random.Next(paths.Count);
             var path = paths[index];
             paths.RemoveAt(index);
+            if (path.Count <= settings.destroyCells) continue;
             bool valid = true;
             float floorY = 0f;
             for (int i = 0; i < path.Count; i++)
@@ -1527,24 +1533,11 @@ public class MazeGenerator : MonoBehaviour
             GameObject ball = Instantiate(ballPrefab, position + Vector3.up * ballSpawnHeight,
                 Quaternion.LookRotation(direction), root);
             BallChase chase = ball.GetComponent<BallChase>();
-            chase.Configure(player, direction, floorY, (path.Count - 1) * cellScale);
             ball.SetActive(true);
+            chase.cellScale = cellScale;
+            chase.Configure(player, direction, floorY, (path.Count - 1) * cellScale);
             ball.name = "BallGimmick_" + (count + 1);
 
-            // 2マス目に入ると起動。反対方向からの進入にも対応。
-            Vector2Int triggerCell = path[1];
-            GameObject trigger = new GameObject("BallTrigger_" + (count + 1));
-            trigger.transform.SetParent(root, true);
-            trigger.transform.position = new Vector3(triggerCell.x * cellScale,
-                floorY + ballTriggerHeight * 0.5f, triggerCell.y * cellScale);
-            trigger.transform.rotation = Quaternion.identity;
-            trigger.transform.localScale = Vector3.one;
-            BoxCollider box = trigger.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            Vector3 scale = trigger.transform.lossyScale;
-            box.size = new Vector3(cellScale * 0.9f / Mathf.Abs(scale.x),
-                ballTriggerHeight / Mathf.Abs(scale.y), cellScale * 0.9f / Mathf.Abs(scale.z));
-            trigger.AddComponent<BallGimmickTrigger>().Initialize(chase, player);
             foreach (var cell in path) used.Add(cell);
             count++;
             Debug.Log($"ボール配置: {start} → {end} ({path.Count}マス)");
