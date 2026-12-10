@@ -1,14 +1,14 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
+using Unity.AI.Navigation;
 
 public class MazeGenerator : MonoBehaviour
 {
-    [Header("迷路生成設定")]
     [Min(1)] public int width = 10;
     [Min(1)] public int height = 10;
 
-    [Header("迷路の分岐設定")]
     [Range(0f, 1f)]
     [SerializeField] private float extraWallRemovalRate = 0.1f;
 
@@ -20,25 +20,21 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField] private Transform root;
     [SerializeField] private float cellScale = 5f;
 
-    [Header("スタート設定")]
     [SerializeField] private Transform player;
     private Transform startPoint;
     [SerializeField] private float playerHeight = 1f;
 
-    [Header("ゴール設定")]
     [SerializeField] private Transform goal;
     [SerializeField] private float goalHeight = 0f;
 
-    [Header("ゴールの壁設定")]
     private GoalWallSide goalWallSide = GoalWallSide.Top;
 
     [SerializeField] private bool removeGoalWall = true;
 
-    [Header("ゴールの位置調整")]
     [SerializeField] private float goalInset = 0f;
     [SerializeField] private bool rotateGoalTowardMaze = true;
 
-    [Header("感圧板ギミック設定")]
+    [SerializeField] private bool enableKeyBoxGimmick = true;
     [SerializeField] private PlateCheak pressurePlate;
     [SerializeField] private Rigidbody keyBox;
     [SerializeField] private Transform keyBoxStartPoint;
@@ -46,7 +42,6 @@ public class MazeGenerator : MonoBehaviour
     private Vector3 initialKeyBoxPosition;
     private Quaternion initialKeyBoxRotation;
 
-    [Header("KeyBoxランダム配置")]
     [SerializeField]
     private bool randomizeKeyBoxPosition = true;
 
@@ -67,14 +62,12 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField]
     private int maxKeyBoxSpawnAttempts = 150;
 
-    [Header("KeyBox落下時の復帰")]
     [SerializeField]
     private bool teleportFallenKeyBox = true;
 
     [SerializeField]
     private float keyBoxFallHeight = -5f;
 
-    [Header("KeyBoxの床確認")]
     [Tooltip("床のRaycastに使用するLayer")]
     [SerializeField]
     private LayerMask keyBoxGroundMask = ~0;
@@ -83,7 +76,6 @@ public class MazeGenerator : MonoBehaviour
     [SerializeField]
     private FloorMove floorMove;
 
-    [Header("パズルピースのランダム配置")]
     [SerializeField]
     private bool randomizePuzzlePieces = false;
 
@@ -104,17 +96,24 @@ public class MazeGenerator : MonoBehaviour
     private List<GameObject> spawnedPuzzlePieces =
         new List<GameObject>();
 
-    [Header("暗証番号表示")]
+    [SerializeField] private bool enableCodeGimmick = true;
     [SerializeField] private Transform codeManager;
+    [SerializeField] private GameObject codeTrigger;
     [SerializeField] private float codeWallHeight = 1.5f;
     [SerializeField] private float codeWallOffset = 0.05f;
 
-    [Header("ボールギミック")]
     [SerializeField] private bool randomizeBallGimmicks = true;
     [SerializeField] private GameObject ballPrefab;
     [Min(0)][SerializeField] private int ballSpawnCount = 1;
     [Min(0.1f)][SerializeField] private float ballSpawnHeight = 5f;
-    [Min(0.1f)][SerializeField] private float ballTriggerHeight = 3f;
+
+    [SerializeField] private bool randomizeSpiderGimmicks = false;
+    [SerializeField] private GameObject spiderPrefab;
+    [Min(0)][SerializeField] private int spiderGroupCount = 1;
+    [Min(1)][SerializeField] private int spidersPerGroup = 3;
+    [Min(0.1f)][SerializeField] private float spiderSpawnHeight = 5.5f;
+    [SerializeField] private NavMeshSurface spiderNavMeshSurface;
+    private readonly HashSet<Vector2Int> ballReservedCells = new HashSet<Vector2Int>();
 
     private enum GoalWallSide
     {
@@ -158,7 +157,7 @@ public class MazeGenerator : MonoBehaviour
 
     private void Update()
     {
-        if (!teleportFallenKeyBox ||
+        if (!enableKeyBoxGimmick || !teleportFallenKeyBox ||
             keyBox == null ||
             !keyBox.gameObject.activeInHierarchy)
         {
@@ -286,6 +285,7 @@ public class MazeGenerator : MonoBehaviour
             return;
         }
 
+        ApplyGimmickVisibility();
         ClearMaze();
         ClearSpawnedPuzzlePieces();
 
@@ -347,7 +347,7 @@ public class MazeGenerator : MonoBehaviour
         Physics.SyncTransforms();
 
         // 箱のランダム配置もここで実行
-        ResetGimmick();
+        if (enableKeyBoxGimmick) ResetGimmick();
 
         if (randomizePuzzlePieces)
         {
@@ -356,9 +356,11 @@ public class MazeGenerator : MonoBehaviour
 
         Physics.SyncTransforms();
 
-        PlaceCodeOnWall();
+        if (enableCodeGimmick) PlaceCodeOnWall();
         Physics.SyncTransforms();
+        ballReservedCells.Clear();
         SpawnBallGimmicks();
+        SpawnSpiderGimmicks();
 
         Debug.Log(
             "迷路とギミックを生成しました"
@@ -633,6 +635,19 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // 感圧板・箱の初期化
     // =====================================
+    private void ApplyGimmickVisibility()
+    {
+        if (keyBox != null) keyBox.gameObject.SetActive(enableKeyBoxGimmick);
+        if (pressurePlate != null) pressurePlate.gameObject.SetActive(enableKeyBoxGimmick);
+        if (codeManager != null)
+        {
+            codeManager.gameObject.SetActive(enableCodeGimmick);
+            Transform codeText = codeManager.parent != null ? codeManager.parent.Find("Code") : null;
+            if (codeText != null) codeText.gameObject.SetActive(enableCodeGimmick);
+        }
+        if (codeTrigger != null) codeTrigger.SetActive(enableCodeGimmick);
+    }
+
     private void ResetGimmick()
     {
         if (keyBox != null)
@@ -1236,7 +1251,7 @@ public class MazeGenerator : MonoBehaviour
         // CodeManagerと同じ階層
         // -------------------------------------
         Transform codeText =
-            codeManager.parent.Find("Code");
+            codeManager.parent != null ? codeManager.parent.Find("Code") : null;
 
         if (codeText != null)
         {
@@ -1267,7 +1282,7 @@ public class MazeGenerator : MonoBehaviour
     }
 
     // =====================================
-    // 4マス以上の直線通路を検出
+    // 5マス以上の直線通路を検出
     // =====================================
 
     private List<List<Vector2Int>> FindStraightPaths()
@@ -1321,8 +1336,8 @@ public class MazeGenerator : MonoBehaviour
                         path.Add(current);
                     }
 
-                    // 4マス以上なら候補に登録
-                    if (path.Count >= 4)
+                    // 5マス以上なら候補に登録
+                    if (path.Count >= 5)
                     {
                         paths.Add(path);
                     }
@@ -1439,7 +1454,7 @@ public class MazeGenerator : MonoBehaviour
             FindStraightPaths();
 
         Debug.Log(
-            "4マス以上の直線通路：" +
+            "5マス以上の直線通路：" +
             paths.Count + "箇所"
         );
 
@@ -1475,7 +1490,7 @@ public class MazeGenerator : MonoBehaviour
             }
         }
     }
-    // ボールと起動トリガーを迷路の子として生成
+    // ボールを迷路の子として生成
     private void SpawnBallGimmicks()
     {
         if (!randomizeBallGimmicks || ballSpawnCount <= 0) return;
@@ -1491,6 +1506,12 @@ public class MazeGenerator : MonoBehaviour
             return;
         }
 
+        BallChase settings = ballPrefab.GetComponent<BallChase>();
+        if (settings.activateCells < 1 || settings.destroyCells <= settings.activateCells)
+        {
+            Debug.LogError("ボールの起動・消滅マス設定が不正です");
+            return;
+        }
         var paths = FindStraightPaths();
         var used = new HashSet<Vector2Int>();
         int count = 0;
@@ -1499,6 +1520,7 @@ public class MazeGenerator : MonoBehaviour
             int index = random.Next(paths.Count);
             var path = paths[index];
             paths.RemoveAt(index);
+            if (path.Count <= settings.destroyCells) continue;
             bool valid = true;
             float floorY = 0f;
             for (int i = 0; i < path.Count; i++)
@@ -1527,25 +1549,16 @@ public class MazeGenerator : MonoBehaviour
             GameObject ball = Instantiate(ballPrefab, position + Vector3.up * ballSpawnHeight,
                 Quaternion.LookRotation(direction), root);
             BallChase chase = ball.GetComponent<BallChase>();
-            chase.Configure(player, direction, floorY, (path.Count - 1) * cellScale);
             ball.SetActive(true);
+            chase.cellScale = cellScale;
+            chase.Configure(player, direction, floorY, (path.Count - 1) * cellScale);
             ball.name = "BallGimmick_" + (count + 1);
 
-            // 2マス目に入ると起動。反対方向からの進入にも対応。
-            Vector2Int triggerCell = path[1];
-            GameObject trigger = new GameObject("BallTrigger_" + (count + 1));
-            trigger.transform.SetParent(root, true);
-            trigger.transform.position = new Vector3(triggerCell.x * cellScale,
-                floorY + ballTriggerHeight * 0.5f, triggerCell.y * cellScale);
-            trigger.transform.rotation = Quaternion.identity;
-            trigger.transform.localScale = Vector3.one;
-            BoxCollider box = trigger.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            Vector3 scale = trigger.transform.lossyScale;
-            box.size = new Vector3(cellScale * 0.9f / Mathf.Abs(scale.x),
-                ballTriggerHeight / Mathf.Abs(scale.y), cellScale * 0.9f / Mathf.Abs(scale.z));
-            trigger.AddComponent<BallGimmickTrigger>().Initialize(chase, player);
-            foreach (var cell in path) used.Add(cell);
+            foreach (var cell in path)
+            {
+                used.Add(cell);
+                ballReservedCells.Add(cell);
+            }
             count++;
             Debug.Log($"ボール配置: {start} → {end} ({path.Count}マス)");
         }
@@ -1554,8 +1567,8 @@ public class MazeGenerator : MonoBehaviour
 
     private bool BallCellOccupied(Vector2Int cell)
     {
-        if (keyBox != null && BallSameCell(keyBox.transform, cell)) return true;
-        if (pressurePlate != null && BallSameCell(pressurePlate.transform, cell)) return true;
+        if (enableKeyBoxGimmick && keyBox != null && BallSameCell(keyBox.transform, cell)) return true;
+        if (enableKeyBoxGimmick && pressurePlate != null && BallSameCell(pressurePlate.transform, cell)) return true;
         foreach (GameObject piece in spawnedPuzzlePieces)
             if (piece != null && BallSameCell(piece.transform, cell)) return true;
         return false;
@@ -1565,5 +1578,102 @@ public class MazeGenerator : MonoBehaviour
     {
         return Mathf.RoundToInt(target.position.x / cellScale) == cell.x &&
                Mathf.RoundToInt(target.position.z / cellScale) == cell.y;
+    }
+
+    // クモのグループを迷路生成後に配置する
+    private void SpawnSpiderGimmicks()
+    {
+        if (!Application.isPlaying || !randomizeSpiderGimmicks ||
+            spiderGroupCount <= 0 || spidersPerGroup <= 0) return;
+
+        if (spiderNavMeshSurface == null)
+            spiderNavMeshSurface = root.GetComponent<NavMeshSurface>();
+
+        if (spiderPrefab == null || player == null || spiderNavMeshSurface == null)
+        {
+            Debug.LogWarning("Spider Prefab、Player、NavMesh Surfaceを確認してください");
+            return;
+        }
+        var prefabAgent = spiderPrefab.GetComponent<NavMeshAgent>();
+        if (spiderPrefab.GetComponent<spaiderchase>() == null || prefabAgent == null ||
+            prefabAgent.agentTypeID != spiderNavMeshSurface.agentTypeID)
+        {
+            Debug.LogError("クモPrefabのspaiderchase、NavMeshAgent、Agent Typeを確認してください");
+            return;
+        }
+
+        Physics.SyncTransforms();
+        spiderNavMeshSurface.BuildNavMesh();
+        var filter = new NavMeshQueryFilter
+        {
+            agentTypeID = prefabAgent.agentTypeID,
+            areaMask = prefabAgent.areaMask
+        };
+        var floors = new Dictionary<Vector2Int, float>();
+        var navPoints = new Dictionary<Vector2Int, Vector3>();
+        var candidates = new List<Vector2Int>();
+        var used = new HashSet<Vector2Int>(ballReservedCells);
+        for (int x = 0; x < width; x++)
+            for (int y = 0; y < height; y++)
+            {
+                var cell = new Vector2Int(x, y);
+                if (!IsBallPathCell(cell) || used.Contains(cell) || BallCellOccupied(cell)) continue;
+                var center = new Vector3(x * cellScale, 0f, y * cellScale);
+                if (!TryGetValidFloorHeight(center, out float floor)) continue;
+                center.y = floor;
+                if (!NavMesh.SamplePosition(center, out NavMeshHit hit, 1f, filter)) continue;
+                if (Mathf.Abs(hit.position.y - floor) > 0.5f) continue;
+                floors.Add(cell, floor);
+                navPoints.Add(cell, hit.position);
+                candidates.Add(cell);
+            }
+
+        int count = 0;
+        var path = new NavMeshPath();
+        while (candidates.Count > 0 && count < spiderGroupCount)
+        {
+            int index = random.Next(candidates.Count);
+            var center = candidates[index];
+            candidates.RemoveAt(index);
+            if (used.Contains(center)) continue;
+            var nearby = new List<Vector2Int>();
+            foreach (var cell in candidates)
+            {
+                if (used.Contains(cell)) continue;
+                int distance = Mathf.Abs(cell.x - center.x) + Mathf.Abs(cell.y - center.y);
+                if (distance < 1 || distance > 2) continue;
+                if (!NavMesh.CalculatePath(navPoints[cell], navPoints[center], filter, path) ||
+                    path.status != NavMeshPathStatus.PathComplete) continue;
+                float length = 0f;
+                var corners = path.corners;
+                for (int i = 1; i < corners.Length; i++)
+                    length += Vector3.Distance(corners[i - 1], corners[i]);
+                if (length > cellScale * 3f) continue;
+                nearby.Add(cell);
+            }
+            if (nearby.Count < spidersPerGroup) continue;
+            var members = new spaiderchase[spidersPerGroup];
+            var selected = new Vector2Int[spidersPerGroup];
+            var triggerCenter = new Vector3(center.x * cellScale, floors[center] + 1.5f, center.y * cellScale);
+            for (int i = 0; i < members.Length; i++)
+            {
+                int pick = random.Next(nearby.Count);
+                var cell = nearby[pick];
+                nearby.RemoveAt(pick);
+                selected[i] = cell;
+                Vector3 pos = navPoints[cell];
+                pos.y = floors[cell] + spiderSpawnHeight;
+                var obj = Instantiate(spiderPrefab, pos, spiderPrefab.transform.rotation, root);
+                obj.name = $"Spider_{count + 1}_{i + 1}";
+                obj.SetActive(true);
+                members[i] = obj.GetComponent<spaiderchase>();
+                used.Add(cell);
+            }
+            for (int i = 0; i < members.Length; i++)
+                members[i].Configure(player, triggerCenter, floors[selected[i]], cellScale, members);
+            used.Add(center);
+            count++;
+        }
+        Debug.Log($"クモギミック生成数: {count}/{spiderGroupCount} グループ ({count * spidersPerGroup}匹)");
     }
 }

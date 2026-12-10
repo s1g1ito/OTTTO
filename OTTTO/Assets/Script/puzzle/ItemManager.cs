@@ -1,8 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
+
 using TMPro;
 using UnityEngine;
-
 
 public class ItemManager : MonoBehaviour
 {
@@ -31,12 +29,29 @@ public class ItemManager : MonoBehaviour
         }
     }
 
+    // パズルピースの取得数を初期化
+    public void ResetItems()
+    {
+        itemCount = 0;
+
+        // パズルを非表示にする
+        if (puzzle != null)
+        {
+            puzzle.SetActive(false);
+        }
+
+        // UIを更新
+        UpdateUI();
+
+        Debug.Log("パズルピースを初期化しました");
+    }
+
+    // UIの更新
     public void UpdateUI()
     {
-        itemText.text = "Item: " + itemCount;
+        if (itemText != null)
+        {
+            itemText.text = "Item: " + itemCount;
+        }
     }
 }
-
-
-
-
