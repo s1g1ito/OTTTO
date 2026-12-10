@@ -17335,6 +17335,7 @@ MonoBehaviour:
   moveSpeed: 6
   holdingMoveSpeed: 3
   isMoveReversed: 0
+  itemManager: {fileID: 0}
   deathStateName: Base Layer.Dying
   extraWaitAfterDeathAnimation: 0
   maxDeathAnimationWait: 15
@@ -17342,6 +17343,7 @@ MonoBehaviour:
   deathCameraOffset: {x: 0, y: 2.5, z: -3}
   deathCameraMoveDuration: 1.5
   deathCameraLookHeight: 1.5
+  cameraControlScript: {fileID: 0}
   deathZoomOutFOV: 85
   deathZoomDuration: 2.5
 --- !u!114 &1232158842
@@ -17499,6 +17501,7 @@ GameObject:
   - component: {fileID: 1238583583}
   - component: {fileID: 1238583582}
   - component: {fileID: 1238583581}
+  - component: {fileID: 1238583585}
   m_Layer: 0
   m_Name: Ground (2)
   m_TagString: Untagged
@@ -17599,6 +17602,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1379190133}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1238583585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1238583580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa8dfe53ba1dbc140b195a9378f53d4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialTrigger
+  tutorialManager: {fileID: 143969919}
 --- !u!1 &1245304648
 GameObject:
   m_ObjectHideFlags: 0

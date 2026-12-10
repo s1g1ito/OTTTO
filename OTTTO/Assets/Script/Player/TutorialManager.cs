@@ -1,5 +1,4 @@
 
-
 using UnityEngine;
 using TMPro;
 
@@ -9,10 +8,9 @@ public class TutorialManager : MonoBehaviour
 
     private string[] messages =
     {
-        "WASDのキーを押して移動しよう",
-        "マウスを動かして視点を操作しよう",
-        "Tabキーを押してマップを開こう",
-        "Mキーを押してルートを表示しよう",
+        "WASDキーで移動してみよう！",
+        "指定されたエリアに進んでみよう！",
+        "Tabキーを押してみよう！",
         "チュートリアル完了！"
     };
 
@@ -23,21 +21,13 @@ public class TutorialManager : MonoBehaviour
         ShowText();
     }
 
-    void Update()
-    {
-        // Enterキーで次の文章へ
-        if (Input.GetKeyDown(KeyCode.Return))
-        {
-            NextText();
-        }
-    }
-
     void ShowText()
     {
         tutorialText.text = messages[currentIndex];
     }
 
-    void NextText()
+    // 他のスクリプトから呼び出す
+    public void NextText()
     {
         if (currentIndex < messages.Length - 1)
         {
