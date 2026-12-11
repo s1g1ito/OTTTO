@@ -7,10 +7,19 @@ public class PasswordChecker : MonoBehaviour
     [Header("暗証番号入力")]
     public TMP_InputField inputField;
 
+    [Header("結果表示")]
+    public TMP_Text resultText;
+
     private void Start()
     {
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+
+        // 最初は何も表示しない
+        if (resultText != null)
+        {
+            resultText.text = "";
+        }
     }
 
     public void CheckPassword()
@@ -24,7 +33,13 @@ public class PasswordChecker : MonoBehaviour
         // 暗証番号が不正解の場合
         if (inputField.text != CodeGenerator.GeneratedCode)
         {
-            Debug.Log("パスワードが違います");
+            Debug.Log("暗証番号が違います");
+
+            if (resultText != null)
+            {
+                resultText.text = "暗証番号が違います";
+            }
+
             return;
         }
 

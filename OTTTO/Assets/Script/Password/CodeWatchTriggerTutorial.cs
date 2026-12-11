@@ -266,7 +266,7 @@ public class CodeWatchTriggerTutorial : MonoBehaviour
                 hit.collider == codeCollider)
             {
                 Debug.Log(
-                    "yCodeWatchzš Code‚É“–‚½‚è‚Ü‚µ‚½I"
+                    "yCodeWatchzCode‚É“–‚½‚è‚Ü‚µ‚½I"
                 );
 
                 return true;
