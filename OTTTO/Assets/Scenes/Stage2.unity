@@ -20382,7 +20382,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e35e8efb7935ef2429305e16b4e4fe33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  player: {fileID: 0}
+  player: {fileID: 836095100}
   minimapCamera: {fileID: 706515068}
 --- !u!114 &706515071
 MonoBehaviour:
@@ -24194,22 +24194,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
-    - target: {fileID: 1662873962919784184, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1662873962919784184, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1662873962919784184, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1662873962919784184, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3012134123057653827, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 44.21087
@@ -24250,38 +24234,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4806149304407960163, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5531387586216924561, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5531387586216924561, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5531387586216924561, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6298272597490818224, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7542039407388301410, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7542039407388301410, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7961091697984743675, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 7170004404938543036, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+      propertyPath: fogOfWar
+      value: 
+      objectReference: {fileID: 1816738507}
+    - target: {fileID: 7170004404938543036, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+      propertyPath: mazeGenerator
+      value: 
+      objectReference: {fileID: 939732723}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -50438,7 +50398,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 435293934f25b5d4f8bb4cda518e728d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  player: {fileID: 0}
+  player: {fileID: 836095100}
   minimapCamera: {fileID: 706515072}
   fogOverlay: {fileID: 1001762403}
   textureSize: 500

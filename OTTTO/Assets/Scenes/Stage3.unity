@@ -54478,14 +54478,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7783519537882039837, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: puzzle
-      value: 
-      objectReference: {fileID: 628925946}
-    - target: {fileID: 7783519537882039837, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
-      propertyPath: itemText
-      value: 
-      objectReference: {fileID: 1546284720}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
