@@ -650,6 +650,8 @@ public class MazeGenerator : MonoBehaviour
 
     private void ResetGimmick()
     {
+        PlacePressurePlate();
+        Physics.SyncTransforms();
         if (keyBox != null)
         {
             // Ç‹Ç∏í èÌÇÃèâä˙à íuÇ÷ñﬂÇ∑
@@ -672,6 +674,16 @@ public class MazeGenerator : MonoBehaviour
     // =====================================
     // î†Çí èÌÇÃèâä˙à íuÇ÷ñﬂÇ∑
     // =====================================
+
+    private void PlacePressurePlate()
+    {
+        if (pressurePlate == null) return;
+
+        Vector3 position = pressurePlate.transform.position;
+        position.x = (width - 1) * cellScale;
+        position.z = (height - 1) * cellScale;
+        pressurePlate.transform.position = position;
+    }
 
     private void ResetKeyBoxToStart()
     {
@@ -740,6 +752,12 @@ public class MazeGenerator : MonoBehaviour
                 if (excludeKeyBoxGoalCell &&
                     x == width - 1 &&
                     y == height - 1)
+                {
+                    continue;
+                }
+
+                if (pressurePlate != null &&
+                    BallSameCell(pressurePlate.transform, new Vector2Int(x, y)))
                 {
                     continue;
                 }

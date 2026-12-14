@@ -23,8 +23,20 @@ public class CodeWatchTrigger : MonoBehaviour
     [Header("Code判定")]
     public Collider codeCollider;
 
+    [Header("実際に表示されているCode")]
+    public Transform codeTarget;
+
     [Header("SlowPlate")]
     public GameObject[] slowPlates;
+
+    [Header("SlowPlate配置設定")]
+    public float slowPlateMinDistanceFromPlayer = 5f;
+
+    public float slowPlateMinDistance = 2f;
+
+    public float codeSceneTriggerDistance = 3f;
+
+    public int slowPlateMaxTryCount = 100;
 
     private float watchTimer = 0f;
     private bool triggered = false;
@@ -104,6 +116,34 @@ public class CodeWatchTrigger : MonoBehaviour
         {
             Debug.LogError(
                 "【CodeWatch】EnemyHunterが見つかりません！"
+            );
+        }
+
+        // ==========================================
+        // Code取得
+        // ==========================================
+
+        if (codeTarget == null)
+        {
+            Transform parent = transform.parent;
+
+            if (parent != null)
+            {
+                codeTarget = parent.Find("Code");
+            }
+        }
+
+        if (codeTarget != null)
+        {
+            Debug.Log(
+                "【CodeWatch】Codeを取得しました：" +
+                codeTarget.name
+            );
+        }
+        else
+        {
+            Debug.LogError(
+                "【CodeWatch】Codeが見つかりません！"
             );
         }
 
@@ -219,92 +259,114 @@ public class CodeWatchTrigger : MonoBehaviour
 
     bool IsPlayerWatchingCode()
     {
-        Ray ray =
-            playerCamera.ViewportPointToRay(
-                new Vector3(0.5f, 0.5f, 0f)
-            );
+        // ==========================================
+        // Codeが取得できているか
+        // ==========================================
 
-        Debug.DrawRay(
-            ray.origin,
-            ray.direction * watchDistance,
-            Color.cyan
-        );
-
-        RaycastHit[] hits =
-            Physics.RaycastAll(
-                ray,
-                watchDistance
-            );
-
-        System.Array.Sort(
-            hits,
-            (a, b) =>
-                a.distance.CompareTo(b.distance)
-        );
-
-        Debug.Log(
-            "【CodeWatch】Raycastヒット数：" +
-            hits.Length
-        );
-
-        foreach (RaycastHit hit in hits)
+        if (codeTarget == null)
         {
-            GameObject hitObject =
-                hit.collider.gameObject;
-
-            Debug.Log(
-                "【CodeWatch】Raycast → " +
-                hitObject.name +
-                " / Layer = " +
-                LayerMask.LayerToName(hitObject.layer)
-            );
-
-            // =====================================
-            // 指定したCode Colliderに当たった
-            // =====================================
-            if (codeCollider != null &&
-                hit.collider == codeCollider)
-            {
-                Debug.Log(
-                    "【CodeWatch】★ Codeに当たりました！"
-                );
-
-                return true;
-            }
-
-            string layerName =
-                LayerMask.LayerToName(hitObject.layer);
-
-            // Groundは無視
-            if (layerName == "Ground")
-            {
-                continue;
-            }
-
-            // Wallは視界を遮る
-            if (layerName == "Wall")
-            {
-                Debug.Log(
-                    "【CodeWatch】Wallに視界を遮られました"
-                );
-
-                return false;
-            }
-
-            // Codeより手前にある別Collider
-            Debug.Log(
-                "【CodeWatch】Codeより先に別のColliderに当たりました：" +
-                hitObject.name
+            Debug.LogWarning(
+                "【CodeWatch】CodeTargetが設定されていません"
             );
 
             return false;
         }
 
+        // ==========================================
+        // PlayerカメラからCodeへの方向
+        // ==========================================
+
+        Vector3 directionToCode =
+            codeTarget.position -
+            playerCamera.transform.position;
+
+        float distance =
+            directionToCode.magnitude;
+
         Debug.Log(
-            "【CodeWatch】何にも当たりませんでした"
+            "【CodeWatch】Codeまでの距離：" +
+            distance.ToString("F2")
         );
 
-        return false;
+        // ==========================================
+        // 距離チェック
+        // ==========================================
+
+        if (distance > watchDistance)
+        {
+            Debug.Log(
+                "【CodeWatch】Codeが遠すぎます"
+            );
+
+            return false;
+        }
+
+        // ==========================================
+        // Codeがカメラの正面にあるか
+        // ==========================================
+
+        Vector3 direction =
+            directionToCode.normalized;
+
+        float angle =
+            Vector3.Angle(
+                playerCamera.transform.forward,
+                direction
+            );
+
+        Debug.Log(
+            "【CodeWatch】Codeとの角度：" +
+            angle.ToString("F2") +
+            "度"
+        );
+
+        // 画面中央から大きく外れている
+        if (angle > 15f)
+        {
+            Debug.Log(
+                "【CodeWatch】Codeが画面中央から外れています"
+            );
+
+            return false;
+        }
+
+        // ==========================================
+        // Codeまでの間にWallがあるか確認
+        // ==========================================
+
+        Debug.DrawRay(
+            playerCamera.transform.position,
+            direction * distance,
+            Color.cyan
+        );
+
+        RaycastHit wallHit;
+
+        if (Physics.Raycast(
+            playerCamera.transform.position,
+            direction,
+            out wallHit,
+            distance,
+            wallMask
+        ))
+        {
+            Debug.Log(
+                "【CodeWatch】Codeの手前にWallがあります：" +
+                wallHit.collider.gameObject.name
+            );
+
+            return false;
+        }
+
+        // ==========================================
+        // Codeを見ている
+        // ==========================================
+
+        Debug.Log(
+            "【CodeWatch】Codeを見ています！"
+        );
+
+        return true;
     }
 
 
@@ -359,8 +421,10 @@ public class CodeWatchTrigger : MonoBehaviour
 
 
         // ==========================================
-        // SlowPlateを出現させる
+        // SlowPlateをランダム配置して出現させる
         // ==========================================
+
+        PlaceSlowPlates();
 
         foreach (GameObject plate in slowPlates)
         {
@@ -370,7 +434,9 @@ public class CodeWatchTrigger : MonoBehaviour
 
                 Debug.Log(
                     "【CodeWatch】SlowPlateを出現させました：" +
-                    plate.name
+                    plate.name +
+                    " / 座標：" +
+                    plate.transform.position
                 );
             }
         }
@@ -379,5 +445,363 @@ public class CodeWatchTrigger : MonoBehaviour
         Debug.Log(
             "【CodeWatch】StartChase()を呼び出しました！"
         );
+    }
+
+    // ==================================================
+    // SlowPlateを配置する
+    // ==================================================
+
+    void PlaceSlowPlates()
+    {
+        if (slowPlates == null || slowPlates.Length == 0)
+        {
+            Debug.LogWarning(
+                "【CodeWatch】SlowPlateが設定されていません"
+            );
+
+            return;
+        }
+
+        // ------------------------------------------
+        // Groundレイヤーを取得
+        // ------------------------------------------
+
+        int groundLayer =
+            LayerMask.NameToLayer("Ground");
+
+        int wallLayer =
+            LayerMask.NameToLayer("Wall");
+
+        if (groundLayer == -1)
+        {
+            Debug.LogError(
+                "【CodeWatch】Groundレイヤーが見つかりません！"
+            );
+
+            return;
+        }
+
+        if (wallLayer == -1)
+        {
+            Debug.LogError(
+                "【CodeWatch】Wallレイヤーが見つかりません！"
+            );
+
+            return;
+        }
+
+        int groundMask =
+            1 << groundLayer;
+
+        int wallMaskOnly =
+            1 << wallLayer;
+
+
+        // ------------------------------------------
+        // 迷路のGround全体の範囲を取得
+        // ------------------------------------------
+
+        Collider[] groundColliders =
+            FindObjectsByType<Collider>(
+                FindObjectsSortMode.None
+            );
+
+        Bounds mazeBounds = new Bounds();
+        bool foundGround = false;
+
+        foreach (Collider col in groundColliders)
+        {
+            if (col.gameObject.layer != groundLayer)
+            {
+                continue;
+            }
+
+            if (!foundGround)
+            {
+                mazeBounds = col.bounds;
+                foundGround = true;
+            }
+            else
+            {
+                mazeBounds.Encapsulate(col.bounds);
+            }
+        }
+
+        if (!foundGround)
+        {
+            Debug.LogError(
+                "【CodeWatch】迷路のGroundが見つかりません！"
+            );
+
+            return;
+        }
+
+
+        Debug.Log(
+            "【CodeWatch】SlowPlate配置範囲：" +
+            mazeBounds
+        );
+
+
+        // ------------------------------------------
+        // CodeSceneTriggerを探す
+        // ------------------------------------------
+
+        CodeSceneTrigger codeSceneTrigger =
+            FindAnyObjectByType<CodeSceneTrigger>();
+
+        if (codeSceneTrigger == null)
+        {
+            Debug.LogWarning(
+                "【CodeWatch】CodeSceneTriggerが見つかりません"
+            );
+        }
+
+
+        // ------------------------------------------
+        // SlowPlateを1個ずつ配置
+        // ------------------------------------------
+
+        for (int i = 0; i < slowPlates.Length; i++)
+        {
+            GameObject plate = slowPlates[i];
+
+            if (plate == null)
+            {
+                continue;
+            }
+
+            bool placed = false;
+
+            for (
+                int attempt = 0;
+                attempt < slowPlateMaxTryCount;
+                attempt++
+            )
+            {
+                Vector3 randomPosition;
+
+                // --------------------------------------
+                // 4個目ではなく「1個目」を
+                // CodeSceneTrigger付近にする
+                // --------------------------------------
+
+                if (
+                    i == 0 &&
+                    codeSceneTrigger != null
+                )
+                {
+                    Vector2 randomCircle =
+                        Random.insideUnitCircle *
+                        codeSceneTriggerDistance;
+
+                    randomPosition =
+                        codeSceneTrigger.transform.position;
+
+                    randomPosition.x +=
+                        randomCircle.x;
+
+                    randomPosition.z +=
+                        randomCircle.y;
+                }
+                else
+                {
+                    // ----------------------------------
+                    // 迷路全体からランダム
+                    // ----------------------------------
+
+                    randomPosition =
+                        new Vector3(
+                            Random.Range(
+                                mazeBounds.min.x,
+                                mazeBounds.max.x
+                            ),
+                            mazeBounds.max.y + 5f,
+                            Random.Range(
+                                mazeBounds.min.z,
+                                mazeBounds.max.z
+                            )
+                        );
+                }
+
+
+                // --------------------------------------
+                // 上からGroundへRayを飛ばす
+                // --------------------------------------
+
+                Ray ray =
+                    new Ray(
+                        new Vector3(
+                            randomPosition.x,
+                            mazeBounds.max.y + 10f,
+                            randomPosition.z
+                        ),
+                        Vector3.down
+                    );
+
+                RaycastHit groundHit;
+
+                if (!Physics.Raycast(
+                    ray,
+                    out groundHit,
+                    100f,
+                    groundMask
+                ))
+                {
+                    continue;
+                }
+
+
+                Vector3 finalPosition =
+                    groundHit.point;
+
+                // SlowPlateの高さ
+                finalPosition.y += 0.02f;
+
+
+                // --------------------------------------
+                // Playerの近くならやり直す
+                // --------------------------------------
+
+                if (player != null)
+                {
+                    float playerDistance =
+                        Vector3.Distance(
+                            finalPosition,
+                            player.position
+                        );
+
+                    if (
+                        playerDistance <
+                        slowPlateMinDistanceFromPlayer
+                    )
+                    {
+                        continue;
+                    }
+                }
+
+
+                // --------------------------------------
+                // CodeSceneTrigger用Plate
+                // --------------------------------------
+
+                if (
+                    i == 0 &&
+                    codeSceneTrigger != null
+                )
+                {
+                    float triggerDistance =
+                        Vector3.Distance(
+                            finalPosition,
+                            codeSceneTrigger.transform.position
+                        );
+
+                    if (
+                        triggerDistance >
+                        codeSceneTriggerDistance
+                    )
+                    {
+                        continue;
+                    }
+                }
+
+
+                // --------------------------------------
+                // 壁の中に入っていないか確認
+                // --------------------------------------
+
+                Vector3 checkHalfExtents =
+                    new Vector3(
+                        0.4f,
+                        0.1f,
+                        0.4f
+                    );
+
+                bool hitWall =
+                    Physics.CheckBox(
+                        finalPosition,
+                        checkHalfExtents,
+                        Quaternion.identity,
+                        wallMaskOnly
+                    );
+
+                if (hitWall)
+                {
+                    Debug.Log(
+                        "【CodeWatch】壁の中なので再抽選"
+                    );
+
+                    continue;
+                }
+
+
+                // --------------------------------------
+                // 他のSlowPlateと近すぎないか
+                // --------------------------------------
+
+                bool tooClose =
+                    false;
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (slowPlates[j] == null)
+                    {
+                        continue;
+                    }
+
+                    float distance =
+                        Vector3.Distance(
+                            finalPosition,
+                            slowPlates[j].transform.position
+                        );
+
+                    if (
+                        distance <
+                        slowPlateMinDistance
+                    )
+                    {
+                        tooClose = true;
+                        break;
+                    }
+                }
+
+                if (tooClose)
+                {
+                    continue;
+                }
+
+
+                // --------------------------------------
+                // 配置成功
+                // --------------------------------------
+
+                plate.transform.position =
+                    finalPosition;
+
+                placed = true;
+
+                Debug.Log(
+                    "【CodeWatch】SlowPlateをランダム配置：" +
+                    plate.name +
+                    " → " +
+                    finalPosition
+                );
+
+                break;
+            }
+
+
+            // ------------------------------------------
+            // 配置できなかった
+            // ------------------------------------------
+
+            if (!placed)
+            {
+                Debug.LogWarning(
+                    "【CodeWatch】SlowPlateを配置できませんでした：" +
+                    plate.name
+                );
+            }
+        }
     }
 }

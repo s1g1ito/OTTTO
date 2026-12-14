@@ -34515,11 +34515,16 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   codeCollider: {fileID: 0}
+  codeTarget: {fileID: 1425228782}
   slowPlates:
   - {fileID: 1748691894}
   - {fileID: 403545134}
   - {fileID: 821562162}
   - {fileID: 1432644250}
+  slowPlateMinDistanceFromPlayer: 5
+  slowPlateMinDistance: 2
+  codeSceneTriggerDistance: 3
+  slowPlateMaxTryCount: 100
 --- !u!114 &1045334912
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46444,7 +46449,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 12.4, y: 2.255}
+  m_AnchoredPosition: {x: 12.4, y: 10.67}
   m_SizeDelta: {x: 4.1616, y: 4.0186}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1427278447
@@ -48583,7 +48588,7 @@ MonoBehaviour:
   returnPosition: {fileID: 1697161783}
   codeSceneName: CodeScene
   advanceToStage2: 1
-  nextSceneName: Stage2
+  nextSceneName: StageSelect
 --- !u!65 &1479475030
 BoxCollider:
   m_ObjectHideFlags: 0
