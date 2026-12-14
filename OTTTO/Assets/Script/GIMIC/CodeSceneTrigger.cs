@@ -11,7 +11,7 @@ public class CodeSceneTrigger : MonoBehaviour
 
     [Header("次のステージへ進む設定")]
     [SerializeField] private bool advanceToStage2 = true;
-    [SerializeField] private string nextSceneName = "Stage2";
+    [SerializeField] private string nextSceneName = "StageSelect";
 
     public static bool AdvanceToStage2 { get; private set; }
     public static string NextSceneName { get; private set; }
