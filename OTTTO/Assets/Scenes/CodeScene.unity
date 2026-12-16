@@ -1120,6 +1120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a36389eb96423b4b9fb7cc7766f542e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BackToStage
+  sceneName: Stage
 --- !u!114 &1066229821
 MonoBehaviour:
   m_ObjectHideFlags: 0
