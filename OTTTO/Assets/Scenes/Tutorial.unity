@@ -11623,12 +11623,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1043613640}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f58b1700abff64d4ea8e659e7753f75a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  targetSceneName: puzzle
+  targetSceneName: Tutorialpuzzle
   player: {fileID: 567804810}
 --- !u!65 &1043613643
 BoxCollider:

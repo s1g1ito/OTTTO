@@ -370,11 +370,11 @@ public class GameContollore : MonoBehaviour
         PieceList[8].SetActive(true);
         PieceList[8].transform.position = new Vector2(2, -2f);
 
-        FogOfWar.RequestMapLoad("Stage5");
-        SceneManager.LoadScene("Stage5");
+        FogOfWar.RequestMapLoad("Tutorial");
+        SceneManager.LoadScene("Tutorial");
 
         this.transform.position = new Vector3(46f, 1f, 45f);
 
-        Debug.Log("stage5");
+        Debug.Log("Tutorial");
     }
 }
