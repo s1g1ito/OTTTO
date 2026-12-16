@@ -1834,7 +1834,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 143969920}
-  - component: {fileID: 143969919}
+  - component: {fileID: 143969921}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -1842,19 +1842,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &143969919
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 143969918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f498e8997bbe3c94ba57b102e907da58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
-  tutorialText: {fileID: 646305008}
 --- !u!4 &143969920
 Transform:
   m_ObjectHideFlags: 0
@@ -1870,6 +1857,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &143969921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143969918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f498e8997bbe3c94ba57b102e907da58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
+  tutorialText: {fileID: 646305008}
+  targetDoor: {fileID: 1024562357}
 --- !u!1 &152525144
 GameObject:
   m_ObjectHideFlags: 0
@@ -6377,7 +6378,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3012134123057653827, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 18.95
       objectReference: {fileID: 0}
     - target: {fileID: 3012134123057653827, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -7233,7 +7234,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "WASD\u306E\u30AD\u30FC\u3092\u62BC\u3057\u3066\u79FB\u52D5\u3057\u3088\u3046"
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 073dab870366c804ba259cb1c29ef954, type: 2}
   m_sharedMaterial: {fileID: -4017810583387104650, guid: 073dab870366c804ba259cb1c29ef954, type: 2}
@@ -8475,7 +8476,7 @@ Transform:
   m_GameObject: {fileID: 776590715}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.83, z: -0.71}
+  m_LocalPosition: {x: 0, y: 0.83, z: 20.86}
   m_LocalScale: {x: 1.4994364, y: 2.7928257, z: 0.31531405}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8514,7 +8515,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6b9d604d030205449878c91de017fd8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  nextSceneName: Stage2
+  nextSceneName: Tutorial
   door: {fileID: 1024562357}
 --- !u!1 &809301428
 GameObject:
@@ -13887,7 +13888,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa8dfe53ba1dbc140b195a9378f53d4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialTrigger
-  tutorialManager: {fileID: 143969919}
+  tutorialManager: {fileID: 0}
 --- !u!1 &1245304648
 GameObject:
   m_ObjectHideFlags: 0
