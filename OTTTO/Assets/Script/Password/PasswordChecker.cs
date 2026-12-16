@@ -15,10 +15,10 @@ public class PasswordChecker : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        // 最初は何も表示しない
+        // 最初に説明を表示
         if (resultText != null)
         {
-            resultText.text = "";
+            resultText.text = "暗証番号を入力して、正しい番号なら先へ進もう！";
         }
     }
 

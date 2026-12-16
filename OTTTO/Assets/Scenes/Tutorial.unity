@@ -6849,7 +6849,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 628201335}
   m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: 46.14}
+  m_LocalPosition: {x: 0, y: 0, z: 26.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12266,8 +12266,8 @@ Transform:
   m_GameObject: {fileID: 1102760624}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 17.4, y: -1.25, z: 63.1}
-  m_LocalScale: {x: 4.5704665, y: 3.66532, z: 1}
+  m_LocalPosition: {x: 17.1, y: -1.25, z: 47.1}
+  m_LocalScale: {x: 4.5704665, y: 3.66532, z: 4.4709682}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 615594467}
@@ -12285,7 +12285,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeSceneTrigger
   returnPosition: {fileID: 1901777063}
-  codeSceneName: CodeScene
+  codeSceneName: CodeSceneTutorial
   advanceToStage2: 1
   nextSceneName: Tutorial
 --- !u!65 &1102760627

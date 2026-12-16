@@ -15,6 +15,12 @@ EditorBuildSettings:
     path: Assets/Scenes/Tutorial.unity
     guid: 241d4f8febc1a5d409f6cf3088687da2
   - enabled: 1
+    path: Assets/Scenes/Tutorialpuzzle.unity
+    guid: 4e261d98cc9caec458be9b684fc22327
+  - enabled: 1
+    path: Assets/Scenes/CodeSceneTutorial.unity
+    guid: f6f631f267e75d945998b0be7b7fe239
+  - enabled: 1
     path: Assets/Scenes/Option.unity
     guid: 3c1c8c6ac53b4a34399ac806ea7cbd76
   - enabled: 1
