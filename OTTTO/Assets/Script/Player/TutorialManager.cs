@@ -4,21 +4,38 @@ using TMPro;
 
 public class TutorialManager : MonoBehaviour
 {
+    [Header("UI Settings")]
     public TextMeshProUGUI tutorialText;
+
+    [Header("ギミック設定")]
+    public DoorMove targetDoor;
 
     private string[] messages =
     {
-        "WASDキーで移動してみよう！",
-        "指定されたエリアに進んでみよう！",
-        "Tabキーを押してみよう！",
+        "Eキーで箱を持って感圧板に置いて扉を開けてみよう！",
+        "扉が開いたね！ステージ3のギミックに移動しよう！",
         "チュートリアル完了！"
     };
 
     private int currentIndex = 0;
 
+    private bool doorStepCompleted = false;
+
     void Start()
     {
         ShowText();
+    }
+
+    void Update()
+    {
+        if (currentIndex == 0 && !doorStepCompleted)
+        {
+            if (targetDoor != null && targetDoor.IsOpen)
+            {
+                doorStepCompleted = true;
+                NextText();
+            }
+        }
     }
 
     void ShowText()
@@ -26,7 +43,6 @@ public class TutorialManager : MonoBehaviour
         tutorialText.text = messages[currentIndex];
     }
 
-    // 他のスクリプトから呼び出す
     public void NextText()
     {
         if (currentIndex < messages.Length - 1)
