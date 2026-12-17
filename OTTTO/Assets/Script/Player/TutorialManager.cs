@@ -12,9 +12,10 @@ public class TutorialManager : MonoBehaviour
 
     private string[] messages =
     {
-        "Eキーで箱を持って感圧板に置いて扉を開けてみよう！",
-        "扉が開いたね！次は暗証番号を入力して先へ進もう！",
+        "ステージ1のギミックへ行って暗証番号を入力して先へ進もう！",
         "暗証番号を入力して、正しい番号なら次のステージへ進めるよ！",
+        "次はEキーで箱を持って感圧板に置いて扉を開けてみよう！",
+        "扉が開いたね。次はパズルピースを集めパズルを完成させてみよう！",
         "チュートリアル完了！"
     };
 
@@ -25,23 +26,23 @@ public class TutorialManager : MonoBehaviour
 
     void Start()
     {
-        // 保存されている進行状況を読み込む
+        // 保存した進行状況を読み込む
         currentIndex = PlayerPrefs.GetInt(TutorialKey, 0);
 
-        // 範囲外の数値を防止
-        currentIndex = Mathf.Clamp(currentIndex, 0, messages.Length - 1);
+        currentIndex = Mathf.Clamp(
+            currentIndex, 0, messages.Length - 1);
 
-        if (currentIndex >= 1)
-        {
-            doorStepCompleted = true;
-        }
+        doorStepCompleted = currentIndex >= 3;
 
         ShowText();
+
+        Debug.Log("現在のチュートリアル番号：" + currentIndex);
     }
 
     void Update()
     {
-        if (currentIndex == 0 && !doorStepCompleted)
+        // ドアギミックの段階だけドアの開閉を確認
+        if (currentIndex == 2 && !doorStepCompleted)
         {
             if (targetDoor != null && targetDoor.IsOpen)
             {
@@ -57,6 +58,10 @@ public class TutorialManager : MonoBehaviour
         {
             tutorialText.text = messages[currentIndex];
         }
+        else
+        {
+            Debug.LogError("Tutorial Textが設定されていません");
+        }
     }
 
     public void NextText()
@@ -65,7 +70,6 @@ public class TutorialManager : MonoBehaviour
         {
             currentIndex++;
 
-            // 進行状況を保存
             PlayerPrefs.SetInt(TutorialKey, currentIndex);
             PlayerPrefs.Save();
 
@@ -73,7 +77,6 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
-    // チュートリアルを最初からやり直す場合に使用
     public void ResetTutorial()
     {
         currentIndex = 0;

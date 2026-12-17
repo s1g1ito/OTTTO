@@ -362,7 +362,6 @@ public class GameContollore : MonoBehaviour
             Invoke("LastPiece", 1f);
         }
     }
-
     void LastPiece()
     {
         Debug.Log("last");
@@ -370,10 +369,12 @@ public class GameContollore : MonoBehaviour
         PieceList[8].SetActive(true);
         PieceList[8].transform.position = new Vector2(2, -2f);
 
+        // パズルクリア後、チュートリアルを完了にする
+        PlayerPrefs.SetInt("TutorialProgress", 4);
+        PlayerPrefs.Save();
+
         FogOfWar.RequestMapLoad("Tutorial");
         SceneManager.LoadScene("Tutorial");
-
-        this.transform.position = new Vector3(46f, 1f, 45f);
 
         Debug.Log("Tutorial");
     }
