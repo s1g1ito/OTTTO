@@ -1,4 +1,3 @@
-
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -364,7 +363,7 @@ public class PlayerMovement : MonoBehaviour
             Debug.LogError("Animatorが見つかりません！");
         }
 
-        // 死亡時カメラ演出
+        // 死亡アニメーションを見せるため、設定に関係なくカメラ演出を行う
         if (mainCamera != null)
         {
             cameraZoomCoroutine =
@@ -628,7 +627,9 @@ public class PlayerMovement : MonoBehaviour
 
         if (mainCamera != null)
         {
-            mainCamera.fieldOfView = originalFOV;
+            mainCamera.fieldOfView = Mathf.Clamp(
+                PlayerPrefs.GetFloat("FOV", 75f), 60f, 100f
+            );
 
             if (cameraIsChild)
             {
