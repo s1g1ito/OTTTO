@@ -293,14 +293,6 @@ public class EnemyHunter : MonoBehaviour
                 playerPosition
             );
 
-        Debug.Log(
-            "ÅyEnemyHunterÅzãóó£ÅF" +
-            distance.ToString("F2") +
-            "m / View DistanceÅF" +
-            viewDistance.ToString("F2") +
-            "m"
-        );
-
         // ==========================================
         // View DistanceäOÇ»ÇÁî≠å©ÇµÇ»Ç¢
         // ==========================================

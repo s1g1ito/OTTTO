@@ -23,8 +23,6 @@ public class MouseLook : MonoBehaviour
             PlayerPrefs.GetFloat("MouseSensitivity", 1.0f);
 
         sensitivity = 100f * sensitivityValue;
-
-        Debug.Log("読み込んだマウス感度: " + sensitivity);
     }
 
     void Update()
