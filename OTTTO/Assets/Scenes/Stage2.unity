@@ -24234,6 +24234,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3178224423019400813, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+      propertyPath: targetScene
+      value: 
+      objectReference: {fileID: 102900000, guid: e582ea325ce2eb14dbfbf33f83b0b3d7, type: 3}
+    - target: {fileID: 3178224423019400813, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+      propertyPath: targetSceneName
+      value: StageSelect
+      objectReference: {fileID: 0}
     - target: {fileID: 6329994355569701772, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
       propertyPath: field of view
       value: 75
@@ -24253,6 +24261,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2016204022138536553, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 836095102}
+    - targetCorrespondingSourceObject: {fileID: 2016204022138536553, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 836095104}
   m_SourcePrefab: {fileID: 100100000, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
 --- !u!4 &836095100 stripped
 Transform:
@@ -24276,6 +24287,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0be4d468199ad154b9312b84e0dbff82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MotionSicknessCamera
+  deathFOV: 85
+--- !u!114 &836095104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 836095101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 663a11bd1973d774c983861f92ae091a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShake
+  playerMovement: {fileID: 1178677931}
+  shakeDuration: 0.2
+  shakeStrength: 0.05
 --- !u!1 &836864533
 GameObject:
   m_ObjectHideFlags: 0
@@ -32021,6 +32048,17 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1177065203}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1178677931 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8316845903393872514, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+  m_PrefabInstance: {fileID: 836095099}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 342ee30d816cf40468a13c5f1c5a60d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
 --- !u!1 &1179917126
 GameObject:
   m_ObjectHideFlags: 0
