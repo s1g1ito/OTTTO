@@ -343,6 +343,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 42479564}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!20 &43662991 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 6329994355569701772, guid: 9f89d9c6a7076454d9a26b0b8f6847a0, type: 3}
+  m_PrefabInstance: {fileID: 613994017}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &69583914
 GameObject:
   m_ObjectHideFlags: 0
@@ -1835,6 +1840,7 @@ GameObject:
   m_Component:
   - component: {fileID: 143969920}
   - component: {fileID: 143969921}
+  - component: {fileID: 143969922}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -1850,8 +1856,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 143969918}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.48, y: 1.5, z: -0.87}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 18.48, y: 1.5, z: -0.8700001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1871,6 +1877,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
   tutorialText: {fileID: 646305008}
   targetDoor: {fileID: 1024562357}
+--- !u!114 &143969922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143969918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b44b45091186734f93f6be17d9bae85, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameStartCode
 --- !u!1 &152525144
 GameObject:
   m_ObjectHideFlags: 0
@@ -6857,7 +6875,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 19.3, y: -1.9967897}
+  m_AnchoredPosition: {x: 19.25, y: -1.9967897}
   m_SizeDelta: {x: 4.1616, y: 4.0186}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &629724801
@@ -8476,7 +8494,7 @@ Transform:
   m_GameObject: {fileID: 776590715}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.83, z: 20.86}
+  m_LocalPosition: {x: 0, y: 0.83, z: 32.19}
   m_LocalScale: {x: 1.4994364, y: 2.7928257, z: 0.31531405}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11601,7 +11619,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1043613641
 Transform:
   m_ObjectHideFlags: 0
@@ -15837,8 +15855,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efa5b3276f51d0a48b38602efdab0082, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodeWatchTrigger
-  player: {fileID: 0}
-  playerCamera: {fileID: 0}
+  player: {fileID: 567804810}
+  playerCamera: {fileID: 43662991}
   watchDistance: 2
   requiredWatchTime: 1.5
   hunter: {fileID: 0}
@@ -15846,7 +15864,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   codeCollider: {fileID: 0}
-  codeTarget: {fileID: 0}
+  codeTarget: {fileID: 628201338}
   slowPlates:
   - {fileID: 0}
   - {fileID: 0}
@@ -23018,7 +23036,7 @@ SceneRoots:
   - {fileID: 615594467}
   - {fileID: 1012489240}
   - {fileID: 618448949}
-  - {fileID: 143969920}
   - {fileID: 613994017}
   - {fileID: 912065396}
+  - {fileID: 143969920}
   - {fileID: 1325302454}

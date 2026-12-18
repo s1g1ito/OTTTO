@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
@@ -15,7 +16,6 @@ public class PasswordChecker : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        // 最初に説明を表示
         if (resultText != null)
         {
             resultText.text = "暗証番号を入力して、正しい番号なら先へ進もう！";
@@ -30,7 +30,7 @@ public class PasswordChecker : MonoBehaviour
             return;
         }
 
-        // 暗証番号が不正解の場合
+        // 暗証番号が不正解
         if (inputField.text != CodeGenerator.GeneratedCode)
         {
             Debug.Log("暗証番号が違います");
@@ -52,24 +52,23 @@ public class PasswordChecker : MonoBehaviour
 
             if (!Application.CanStreamedLevelBeLoaded(nextScene))
             {
-                Debug.LogError(
-                    nextScene + "がBuild Profilesにありません");
+                Debug.LogError(nextScene + "がBuild Profilesにありません");
                 return;
             }
 
-            // Stage2へ移動
+            // チュートリアルをドアの説明へ進める
+            PlayerPrefs.SetInt("TutorialProgress", 2);
+            PlayerPrefs.Save();
+
             SceneManager.LoadScene(nextScene);
         }
         else
         {
-            // 従来の開錠処理
-            string returnScene =
-                CodeSceneTrigger.ReturnSceneName;
+            string returnScene = CodeSceneTrigger.ReturnSceneName;
 
             if (!Application.CanStreamedLevelBeLoaded(returnScene))
             {
-                Debug.LogError(
-                    returnScene + "がBuild Profilesにありません");
+                Debug.LogError(returnScene + "がBuild Profilesにありません");
                 return;
             }
 
