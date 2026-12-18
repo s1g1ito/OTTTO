@@ -1840,7 +1840,6 @@ GameObject:
   m_Component:
   - component: {fileID: 143969920}
   - component: {fileID: 143969921}
-  - component: {fileID: 143969922}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -1877,18 +1876,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
   tutorialText: {fileID: 646305008}
   targetDoor: {fileID: 1024562357}
---- !u!114 &143969922
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 143969918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b44b45091186734f93f6be17d9bae85, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameStartCode
 --- !u!1 &152525144
 GameObject:
   m_ObjectHideFlags: 0
