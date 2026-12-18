@@ -27,13 +27,9 @@ public class TutorialManager : MonoBehaviour
     void Start()
     {
         // 保存した進行状況を読み込む
-        currentIndex = PlayerPrefs.GetInt(TutorialKey, 0);
+        LoadProgress();
 
-        currentIndex = Mathf.Clamp(
-            currentIndex, 0, messages.Length - 1);
-
-        doorStepCompleted = currentIndex >= 3;
-
+        // 表示するテキストを更新
         ShowText();
 
         Debug.Log("現在のチュートリアル番号：" + currentIndex);
@@ -52,6 +48,25 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    // 進行状況を読み込む
+    void LoadProgress()
+    {
+        currentIndex = PlayerPrefs.GetInt(TutorialKey, 0);
+
+        currentIndex = Mathf.Clamp(
+            currentIndex, 0, messages.Length - 1);
+
+        doorStepCompleted = currentIndex >= 3;
+    }
+
+    // 進行状況を保存する
+    void SaveProgress()
+    {
+        PlayerPrefs.SetInt(TutorialKey, currentIndex);
+        PlayerPrefs.Save();
+    }
+
+    // テキスト表示
     void ShowText()
     {
         if (tutorialText != null)
@@ -64,27 +79,25 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    // 次のテキストへ
     public void NextText()
     {
         if (currentIndex < messages.Length - 1)
         {
             currentIndex++;
 
-            PlayerPrefs.SetInt(TutorialKey, currentIndex);
-            PlayerPrefs.Save();
-
+            SaveProgress();
             ShowText();
         }
     }
 
+    // チュートリアルを最初からやり直す
     public void ResetTutorial()
     {
         currentIndex = 0;
         doorStepCompleted = false;
 
-        PlayerPrefs.SetInt(TutorialKey, 0);
-        PlayerPrefs.Save();
-
+        SaveProgress();
         ShowText();
     }
 }
